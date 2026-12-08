@@ -21,7 +21,7 @@ class AlarmAudioRemoteDataSourceImpl implements AlarmAudioRemoteDataSource {
     try {
       final rows = await client
           .from(kind.table)
-          .select('id, title, description, icon, color, audio, updated_at')
+          .select()
           .order('id', ascending: true);
       return [for (final row in rows) AlarmAudioModel.fromJson(kind, row)];
     } catch (e) {

@@ -183,3 +183,53 @@ class TrackRow extends _PreviewRow {
     );
   }
 }
+
+/// `RingRow`: how the alarm itself sounds: its art, name and one line, ▶ on the
+/// right. A tap on the row only chooses; nothing sounds unless play was pressed.
+class RingRow extends _PreviewRow {
+  const RingRow({
+    required this.tone,
+    required this.on,
+    required this.onPick,
+    required super.player,
+    super.key,
+  });
+
+  static const previewCap = Duration(milliseconds: 4200);
+
+  final PreviewItem tone;
+  final bool on;
+  final ValueChanged<String> onPick;
+
+  @override
+  PreviewClip get clip => PreviewClip(
+    id: 'ring:${tone.id}',
+    length: previewCap,
+    asset: tone.sample,
+  );
+
+  @override
+  Widget buildRow(BuildContext context, {required bool playing}) {
+    return PickRow(
+      on: on,
+      onTap: () => onPick(tone.id),
+      lead: PlayArt(asset: tone.image, file: tone.imageFile, playing: playing),
+      name: tone.name,
+      desc: tone.desc,
+      trail: tone.sample == null
+          ? null
+          : PlayButton(
+              label: playing
+                  ? appLanguage(context).onboarding_preview_stop(tone.name)
+                  : appLanguage(context).onboarding_preview_hear(tone.name),
+              playing: playing,
+              filled: on,
+              progress: player.progress,
+              onTap: () {
+                HapticFeedback.selectionClick().ignore();
+                player.toggle(clip);
+              },
+            ),
+    );
+  }
+}

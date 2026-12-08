@@ -2,7 +2,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:eala/core/widgets/step_top_bar.dart';
 import 'package:eala/main.dart';
 import 'package:eala/features/onboarding/presentation/widgets/preview_player.dart';
-import 'package:eala/features/onboarding/presentation/widgets/preview_rows.dart' show PreviewItem;
+import 'package:eala/features/onboarding/presentation/widgets/preview_rows.dart'
+    show PreviewItem;
 import 'package:eala/features/onboarding/presentation/widgets/voice_tone_picker.dart';
 import 'package:eala/features/onboarding/presentation/widgets/bloom.dart';
 import 'package:eala/core/widgets/pill_button.dart';

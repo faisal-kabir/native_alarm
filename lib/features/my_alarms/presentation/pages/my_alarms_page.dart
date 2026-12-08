@@ -11,6 +11,7 @@ import '../../../../core/widgets/add_card.dart';
 import '../../../../core/widgets/app_alert.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../main.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../alarm/domain/entities/alarm.dart';
 import '../../../create_alarm/domain/entities/alarm_draft.dart';
 import '../../../create_alarm/domain/entities/alarm_schedule.dart';
@@ -151,23 +152,28 @@ class _MyAlarmsViewState extends State<_MyAlarmsView>
               // Bottom padding lets the last row scroll clear of the tab bar.
               padding: REdgeInsets.fromLTRB(24, 14, 24, 100),
               children: [
-                SizedBox(
-                  height: 42.h,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          strings.my_alarms_title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: appTheme(context).textTheme.headlineLarge,
-                        ),
+                // The title alone sets the row's height; the ring button hangs over it.
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.only(right: 52.r),
+                      child: Text(
+                        strings.my_alarms_title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: appTheme(context)
+                            .textTheme
+                            .headlineLarge!
+                            .screenTitle,
                       ),
-                      const ThoughtRingButton(),
-                    ],
-                  ),
+                    ),
+                    Positioned(
+                      right: 0,
+                      top: -3.5.r,
+                      child: const ThoughtRingButton(),
+                    ),
+                  ],
                 ),
                 if (loaded != null && loaded.accessDenied) ...[
                   SizedBox(height: 14.h),
@@ -229,9 +235,14 @@ class _MyAlarmsViewState extends State<_MyAlarmsView>
       );
     }
 
+    // The meter's 44 pt tap box hangs over the heading (24.5 tall) instead of
+    // making it taller.
+    const overhang = (44 - 24.5) / 2;
     Widget title(String text, {Widget? trailing}) => Padding(
       key: ValueKey('title-$text'),
-      padding: REdgeInsets.only(top: 24, bottom: 10),
+      padding: trailing == null
+          ? REdgeInsets.fromLTRB(2, 24, 2, 10)
+          : REdgeInsets.fromLTRB(2, 24 - overhang, 2, 10 - overhang),
       child: SectionHeader(title: text, trailing: trailing),
     );
 

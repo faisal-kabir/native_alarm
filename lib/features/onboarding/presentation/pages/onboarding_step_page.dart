@@ -72,8 +72,7 @@ class OnboardingStepPage extends StatelessWidget {
       OnboardingStep.whyNotWhen => _WhyNotWhen(onBack: back, onNext: next),
       OnboardingStep.firstName => _Name(onBack: back, onNext: next),
       OnboardingStep.topic => _Goal(onBack: back, onNext: next),
-      OnboardingStep.purpose ||
-      OnboardingStep.matter => GoalWriteStep(
+      OnboardingStep.purpose || OnboardingStep.matter => GoalWriteStep(
         why: step == OnboardingStep.matter,
         onBack: back,
         onNext: next,

@@ -1573,13 +1573,13 @@ abstract class AppLocalizations {
   /// No description provided for @reason_picker_select.
   ///
   /// In en, this message translates to:
-  /// **'Select Goal'**
+  /// **'Use This Goal'**
   String get reason_picker_select;
 
   /// No description provided for @reason_picker_new.
   ///
   /// In en, this message translates to:
-  /// **'New Goal'**
+  /// **'New goal'**
   String get reason_picker_new;
 
   /// No description provided for @reason_picker_none.
@@ -1588,29 +1588,17 @@ abstract class AppLocalizations {
   /// **'You don’t have any goals yet.'**
   String get reason_picker_none;
 
-  /// No description provided for @soundtrack_sheet_subtitle.
+  /// No description provided for @soundtrack_sheet_title.
   ///
   /// In en, this message translates to:
-  /// **'Music that plays behind your message.'**
-  String get soundtrack_sheet_subtitle;
-
-  /// No description provided for @soundtrack_sheet_select.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Soundtrack'**
-  String get soundtrack_sheet_select;
+  /// **'What plays behind it?'**
+  String get soundtrack_sheet_title;
 
   /// No description provided for @alarm_sound_sheet_subtitle.
   ///
   /// In en, this message translates to:
   /// **'Tap play to hear it.'**
   String get alarm_sound_sheet_subtitle;
-
-  /// No description provided for @alarm_sound_sheet_select.
-  ///
-  /// In en, this message translates to:
-  /// **'Select Sound'**
-  String get alarm_sound_sheet_select;
 
   /// Screen reader: one alarm card.
   ///

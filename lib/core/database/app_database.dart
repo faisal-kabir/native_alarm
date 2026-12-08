@@ -32,7 +32,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -94,6 +94,16 @@ class AppDatabase extends _$AppDatabase {
       // the updates themselves ride inside the reasons' JSON.
       if (from < 14) {
         await m.createTable(feelingsTable);
+      }
+      // v15: alarm_audios.is_default (the soundtrack / sound a new alarm starts with).
+      // (A table made by an earlier step here already has it.)
+      if (from < 15) {
+        final columns = await customSelect(
+          "SELECT name FROM pragma_table_info('alarm_audios')",
+        ).get();
+        if (!columns.any((c) => c.read<String>('name') == 'is_default')) {
+          await m.addColumn(alarmAudiosTable, alarmAudiosTable.isDefault);
+        }
       }
     },
   );

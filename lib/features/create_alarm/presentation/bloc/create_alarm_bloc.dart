@@ -186,7 +186,9 @@ class CreateAlarmBloc extends Bloc<CreateAlarmEvent, CreateAlarmState> {
               !state.isEdit &&
                   state.draft.soundTrackId == null &&
                   list.isNotEmpty
-              ? state.draft.copyWith(soundTrackId: list.first.id)
+              ? state.draft.copyWith(
+                  soundTrackId: AlarmAudio.defaultOf(list)!.id,
+                )
               : null,
         ),
       ),
@@ -198,7 +200,9 @@ class CreateAlarmBloc extends Bloc<CreateAlarmEvent, CreateAlarmState> {
               !state.isEdit &&
                   state.draft.alarmSoundId == null &&
                   list.isNotEmpty
-              ? state.draft.copyWith(alarmSoundId: list.first.id)
+              ? state.draft.copyWith(
+                  alarmSoundId: AlarmAudio.defaultOf(list)!.id,
+                )
               : null,
         ),
       ),

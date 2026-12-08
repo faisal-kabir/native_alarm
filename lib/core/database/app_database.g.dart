@@ -2640,6 +2640,21 @@ class $AlarmAudiosTableTable extends AlarmAudiosTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _isDefaultMeta = const VerificationMeta(
+    'isDefault',
+  );
+  @override
+  late final GeneratedColumn<bool> isDefault = GeneratedColumn<bool>(
+    'is_default',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_default" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     kind,
@@ -2651,6 +2666,7 @@ class $AlarmAudiosTableTable extends AlarmAudiosTable
     audio,
     iconFile,
     audioFile,
+    isDefault,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2724,6 +2740,12 @@ class $AlarmAudiosTableTable extends AlarmAudiosTable
         audioFile.isAcceptableOrUnknown(data['audio_file']!, _audioFileMeta),
       );
     }
+    if (data.containsKey('is_default')) {
+      context.handle(
+        _isDefaultMeta,
+        isDefault.isAcceptableOrUnknown(data['is_default']!, _isDefaultMeta),
+      );
+    }
     return context;
   }
 
@@ -2769,6 +2791,10 @@ class $AlarmAudiosTableTable extends AlarmAudiosTable
         DriftSqlType.string,
         data['${effectivePrefix}audio_file'],
       ),
+      isDefault: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_default'],
+      )!,
     );
   }
 
@@ -2789,6 +2815,7 @@ class AlarmAudioRecord extends DataClass
   final String? audio;
   final String? iconFile;
   final String? audioFile;
+  final bool isDefault;
   const AlarmAudioRecord({
     required this.kind,
     required this.id,
@@ -2799,6 +2826,7 @@ class AlarmAudioRecord extends DataClass
     this.audio,
     this.iconFile,
     this.audioFile,
+    required this.isDefault,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2824,6 +2852,7 @@ class AlarmAudioRecord extends DataClass
     if (!nullToAbsent || audioFile != null) {
       map['audio_file'] = Variable<String>(audioFile);
     }
+    map['is_default'] = Variable<bool>(isDefault);
     return map;
   }
 
@@ -2848,6 +2877,7 @@ class AlarmAudioRecord extends DataClass
       audioFile: audioFile == null && nullToAbsent
           ? const Value.absent()
           : Value(audioFile),
+      isDefault: Value(isDefault),
     );
   }
 
@@ -2866,6 +2896,7 @@ class AlarmAudioRecord extends DataClass
       audio: serializer.fromJson<String?>(json['audio']),
       iconFile: serializer.fromJson<String?>(json['iconFile']),
       audioFile: serializer.fromJson<String?>(json['audioFile']),
+      isDefault: serializer.fromJson<bool>(json['isDefault']),
     );
   }
   @override
@@ -2881,6 +2912,7 @@ class AlarmAudioRecord extends DataClass
       'audio': serializer.toJson<String?>(audio),
       'iconFile': serializer.toJson<String?>(iconFile),
       'audioFile': serializer.toJson<String?>(audioFile),
+      'isDefault': serializer.toJson<bool>(isDefault),
     };
   }
 
@@ -2894,6 +2926,7 @@ class AlarmAudioRecord extends DataClass
     Value<String?> audio = const Value.absent(),
     Value<String?> iconFile = const Value.absent(),
     Value<String?> audioFile = const Value.absent(),
+    bool? isDefault,
   }) => AlarmAudioRecord(
     kind: kind ?? this.kind,
     id: id ?? this.id,
@@ -2904,6 +2937,7 @@ class AlarmAudioRecord extends DataClass
     audio: audio.present ? audio.value : this.audio,
     iconFile: iconFile.present ? iconFile.value : this.iconFile,
     audioFile: audioFile.present ? audioFile.value : this.audioFile,
+    isDefault: isDefault ?? this.isDefault,
   );
   AlarmAudioRecord copyWithCompanion(AlarmAudiosTableCompanion data) {
     return AlarmAudioRecord(
@@ -2918,6 +2952,7 @@ class AlarmAudioRecord extends DataClass
       audio: data.audio.present ? data.audio.value : this.audio,
       iconFile: data.iconFile.present ? data.iconFile.value : this.iconFile,
       audioFile: data.audioFile.present ? data.audioFile.value : this.audioFile,
+      isDefault: data.isDefault.present ? data.isDefault.value : this.isDefault,
     );
   }
 
@@ -2932,7 +2967,8 @@ class AlarmAudioRecord extends DataClass
           ..write('color: $color, ')
           ..write('audio: $audio, ')
           ..write('iconFile: $iconFile, ')
-          ..write('audioFile: $audioFile')
+          ..write('audioFile: $audioFile, ')
+          ..write('isDefault: $isDefault')
           ..write(')'))
         .toString();
   }
@@ -2948,6 +2984,7 @@ class AlarmAudioRecord extends DataClass
     audio,
     iconFile,
     audioFile,
+    isDefault,
   );
   @override
   bool operator ==(Object other) =>
@@ -2961,7 +2998,8 @@ class AlarmAudioRecord extends DataClass
           other.color == this.color &&
           other.audio == this.audio &&
           other.iconFile == this.iconFile &&
-          other.audioFile == this.audioFile);
+          other.audioFile == this.audioFile &&
+          other.isDefault == this.isDefault);
 }
 
 class AlarmAudiosTableCompanion extends UpdateCompanion<AlarmAudioRecord> {
@@ -2974,6 +3012,7 @@ class AlarmAudiosTableCompanion extends UpdateCompanion<AlarmAudioRecord> {
   final Value<String?> audio;
   final Value<String?> iconFile;
   final Value<String?> audioFile;
+  final Value<bool> isDefault;
   final Value<int> rowid;
   const AlarmAudiosTableCompanion({
     this.kind = const Value.absent(),
@@ -2985,6 +3024,7 @@ class AlarmAudiosTableCompanion extends UpdateCompanion<AlarmAudioRecord> {
     this.audio = const Value.absent(),
     this.iconFile = const Value.absent(),
     this.audioFile = const Value.absent(),
+    this.isDefault = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   AlarmAudiosTableCompanion.insert({
@@ -2997,6 +3037,7 @@ class AlarmAudiosTableCompanion extends UpdateCompanion<AlarmAudioRecord> {
     this.audio = const Value.absent(),
     this.iconFile = const Value.absent(),
     this.audioFile = const Value.absent(),
+    this.isDefault = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : kind = Value(kind),
        id = Value(id),
@@ -3011,6 +3052,7 @@ class AlarmAudiosTableCompanion extends UpdateCompanion<AlarmAudioRecord> {
     Expression<String>? audio,
     Expression<String>? iconFile,
     Expression<String>? audioFile,
+    Expression<bool>? isDefault,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -3023,6 +3065,7 @@ class AlarmAudiosTableCompanion extends UpdateCompanion<AlarmAudioRecord> {
       if (audio != null) 'audio': audio,
       if (iconFile != null) 'icon_file': iconFile,
       if (audioFile != null) 'audio_file': audioFile,
+      if (isDefault != null) 'is_default': isDefault,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -3037,6 +3080,7 @@ class AlarmAudiosTableCompanion extends UpdateCompanion<AlarmAudioRecord> {
     Value<String?>? audio,
     Value<String?>? iconFile,
     Value<String?>? audioFile,
+    Value<bool>? isDefault,
     Value<int>? rowid,
   }) {
     return AlarmAudiosTableCompanion(
@@ -3049,6 +3093,7 @@ class AlarmAudiosTableCompanion extends UpdateCompanion<AlarmAudioRecord> {
       audio: audio ?? this.audio,
       iconFile: iconFile ?? this.iconFile,
       audioFile: audioFile ?? this.audioFile,
+      isDefault: isDefault ?? this.isDefault,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3083,6 +3128,9 @@ class AlarmAudiosTableCompanion extends UpdateCompanion<AlarmAudioRecord> {
     if (audioFile.present) {
       map['audio_file'] = Variable<String>(audioFile.value);
     }
+    if (isDefault.present) {
+      map['is_default'] = Variable<bool>(isDefault.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3101,6 +3149,7 @@ class AlarmAudiosTableCompanion extends UpdateCompanion<AlarmAudioRecord> {
           ..write('audio: $audio, ')
           ..write('iconFile: $iconFile, ')
           ..write('audioFile: $audioFile, ')
+          ..write('isDefault: $isDefault, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5904,6 +5953,7 @@ typedef $$AlarmAudiosTableTableCreateCompanionBuilder =
       Value<String?> audio,
       Value<String?> iconFile,
       Value<String?> audioFile,
+      Value<bool> isDefault,
       Value<int> rowid,
     });
 typedef $$AlarmAudiosTableTableUpdateCompanionBuilder =
@@ -5917,6 +5967,7 @@ typedef $$AlarmAudiosTableTableUpdateCompanionBuilder =
       Value<String?> audio,
       Value<String?> iconFile,
       Value<String?> audioFile,
+      Value<bool> isDefault,
       Value<int> rowid,
     });
 
@@ -5971,6 +6022,11 @@ class $$AlarmAudiosTableTableFilterComposer
 
   ColumnFilters<String> get audioFile => $composableBuilder(
     column: $table.audioFile,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDefault => $composableBuilder(
+    column: $table.isDefault,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -6028,6 +6084,11 @@ class $$AlarmAudiosTableTableOrderingComposer
     column: $table.audioFile,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get isDefault => $composableBuilder(
+    column: $table.isDefault,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AlarmAudiosTableTableAnnotationComposer
@@ -6067,6 +6128,9 @@ class $$AlarmAudiosTableTableAnnotationComposer
 
   GeneratedColumn<String> get audioFile =>
       $composableBuilder(column: $table.audioFile, builder: (column) => column);
+
+  GeneratedColumn<bool> get isDefault =>
+      $composableBuilder(column: $table.isDefault, builder: (column) => column);
 }
 
 class $$AlarmAudiosTableTableTableManager
@@ -6115,6 +6179,7 @@ class $$AlarmAudiosTableTableTableManager
                 Value<String?> audio = const Value.absent(),
                 Value<String?> iconFile = const Value.absent(),
                 Value<String?> audioFile = const Value.absent(),
+                Value<bool> isDefault = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AlarmAudiosTableCompanion(
                 kind: kind,
@@ -6126,6 +6191,7 @@ class $$AlarmAudiosTableTableTableManager
                 audio: audio,
                 iconFile: iconFile,
                 audioFile: audioFile,
+                isDefault: isDefault,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -6139,6 +6205,7 @@ class $$AlarmAudiosTableTableTableManager
                 Value<String?> audio = const Value.absent(),
                 Value<String?> iconFile = const Value.absent(),
                 Value<String?> audioFile = const Value.absent(),
+                Value<bool> isDefault = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AlarmAudiosTableCompanion.insert(
                 kind: kind,
@@ -6150,6 +6217,7 @@ class $$AlarmAudiosTableTableTableManager
                 audio: audio,
                 iconFile: iconFile,
                 audioFile: audioFile,
+                isDefault: isDefault,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

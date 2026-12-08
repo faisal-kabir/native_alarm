@@ -22,6 +22,7 @@ class AlarmAudiosTable extends Table {
   TextColumn get audio => text().nullable()();
   TextColumn get iconFile => text().nullable()();
   TextColumn get audioFile => text().nullable()();
+  BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column<Object>> get primaryKey => {kind, id};
@@ -39,6 +40,7 @@ extension AlarmAudioRecordMapper on AlarmAudioRecord {
     audio: audio,
     iconFile: iconFile == null ? null : '$folder/$iconFile',
     audioFile: audioFile == null ? null : '$folder/$audioFile',
+    isDefault: isDefault,
   );
 }
 
@@ -53,6 +55,7 @@ extension AlarmAudioCompanionMapper on AlarmAudio {
     icon: Value(icon),
     color: Value(color),
     audio: Value(audio),
+    isDefault: Value(isDefault),
     iconFile: icon == null ? const Value(null) : const Value.absent(),
     audioFile: audio == null ? const Value(null) : const Value.absent(),
   );

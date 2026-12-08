@@ -302,7 +302,7 @@ class _ScheduleCardsState extends State<ScheduleCards> {
     final Widget child;
     final double height;
     if (moved != null) {
-      height = 80;
+      height = 50;
       child = Padding(
         key: ValueKey('moved${moved.n}'),
         padding: EdgeInsets.only(top: 6.h),
@@ -339,7 +339,7 @@ class _ScheduleCardsState extends State<ScheduleCards> {
         ),
       );
     } else if (nothingLit) {
-      height = 88;
+      height = 58;
       child = Padding(
         key: const ValueKey('hint'),
         padding: EdgeInsets.only(top: 14.h),
@@ -353,11 +353,12 @@ class _ScheduleCardsState extends State<ScheduleCards> {
         ),
       );
     } else if (canAddCard(cards)) {
-      height = 80;
+      height = 50;
       child = Padding(
         key: const ValueKey('add'),
         padding: EdgeInsets.only(top: 6.h),
         child: Center(
+          heightFactor: 1,
           child: _AddTimeLink(
             label: strings.create_alarm_add_time,
             onTap: widget.onAdd,
@@ -365,7 +366,7 @@ class _ScheduleCardsState extends State<ScheduleCards> {
         ),
       );
     } else {
-      height = 30;
+      height = 6;
       child = const SizedBox.shrink(key: ValueKey('none'));
     }
 

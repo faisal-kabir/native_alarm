@@ -58,7 +58,7 @@ class _PillButtonState extends State<PillButton> {
         : widget.light
         ? (AppColor.white, AppColor.onPrimary)
         : widget.danger
-        ? (widget.disabledColor, AppColor.danger)
+        ? (AppColor.cardColor, AppColor.danger)
         : widget.quiet
         ? (widget.disabledColor, AppColor.textColor)
         : (AppColor.primary, AppColor.onPrimary);

@@ -31,6 +31,9 @@ class AlarmAudio extends Equatable {
   final String? iconFile;
   final String? audioFile;
 
+  /// The one a new alarm starts with (the server's `is_default`).
+  final bool isDefault;
+
   const AlarmAudio({
     required this.kind,
     required this.id,
@@ -41,7 +44,16 @@ class AlarmAudio extends Equatable {
     this.audio,
     this.iconFile,
     this.audioFile,
+    this.isDefault = false,
   });
+
+  /// The row marked default in [list], else its first; null when it is empty.
+  static AlarmAudio? defaultOf(List<AlarmAudio> list) {
+    for (final a in list) {
+      if (a.isDefault) return a;
+    }
+    return list.isEmpty ? null : list.first;
+  }
 
   @override
   List<Object?> get props => [
@@ -54,5 +66,6 @@ class AlarmAudio extends Equatable {
     audio,
     iconFile,
     audioFile,
+    isDefault,
   ];
 }

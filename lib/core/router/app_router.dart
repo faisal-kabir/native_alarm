@@ -76,14 +76,13 @@ final GoRouter appRouter = GoRouter(
       path: RouteNames.reasonReadyPath,
       name: RouteNames.reasonReady,
       redirect: _needsReason,
-      pageBuilder: (context, state) =>
-          appPage(
-            state,
-            ReasonReadyPage(
-              reason: state.extra! as Reason,
-              forAlarm: state.uri.query == ReasonReadyPage.forAlarmQuery,
-            ),
-          ),
+      pageBuilder: (context, state) => appPage(
+        state,
+        ReasonReadyPage(
+          reason: state.extra! as Reason,
+          forAlarm: state.uri.query == ReasonReadyPage.forAlarmQuery,
+        ),
+      ),
     ),
     GoRoute(
       path: RouteNames.reasonDetailPath,

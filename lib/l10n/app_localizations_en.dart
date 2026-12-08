@@ -836,26 +836,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reason_picker_all_taken => 'Every goal already has an alarm.';
 
   @override
-  String get reason_picker_select => 'Select Goal';
+  String get reason_picker_select => 'Use This Goal';
 
   @override
-  String get reason_picker_new => 'New Goal';
+  String get reason_picker_new => 'New goal';
 
   @override
   String get reason_picker_none => 'You don’t have any goals yet.';
 
   @override
-  String get soundtrack_sheet_subtitle =>
-      'Music that plays behind your message.';
-
-  @override
-  String get soundtrack_sheet_select => 'Select Soundtrack';
+  String get soundtrack_sheet_title => 'What plays behind it?';
 
   @override
   String get alarm_sound_sheet_subtitle => 'Tap play to hear it.';
-
-  @override
-  String get alarm_sound_sheet_select => 'Select Sound';
 
   @override
   String my_alarms_alarm_semantics(

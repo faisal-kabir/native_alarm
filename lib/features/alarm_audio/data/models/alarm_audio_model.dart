@@ -15,6 +15,7 @@ class AlarmAudioModel extends AlarmAudio {
     super.icon,
     super.color,
     super.audio,
+    super.isDefault,
     this.updatedAt,
   });
 
@@ -29,6 +30,7 @@ class AlarmAudioModel extends AlarmAudio {
     icon: cleanText(json['icon']),
     color: parseHexColor(json['color'] as String?),
     audio: cleanText(json['audio']),
+    isDefault: json['is_default'] == true,
     updatedAt: cleanText(json['updated_at']),
   );
 }

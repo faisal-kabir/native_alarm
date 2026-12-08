@@ -206,11 +206,12 @@ class _Body extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Padding(
-                    padding: REdgeInsets.only(left: 2),
+                    padding: REdgeInsets.fromLTRB(2, 31, 2, 0),
                     child: SectionHeader(title: strings.create_alarm_section),
                   ),
                   SizedBox(height: 10.h),
                   ListGroup(
+                    edged: true,
                     children: [
                       AlarmReasonRow(
                         reason: state.reason,
@@ -251,6 +252,7 @@ class _Body extends StatelessWidget {
                 children: [
                   SizedBox(height: 22.h),
                   ListGroup(
+                    edged: true,
                     children: [
                       Padding(
                         padding: REdgeInsets.fromLTRB(16, 14, 16, 12),
@@ -314,6 +316,7 @@ class _Body extends StatelessWidget {
                   ),
                   SizedBox(height: 22.h),
                   ListGroup(
+                    edged: true,
                     children: [
                       // Reads off while access is missing, without touching the
                       // draft, so the intent comes back with access.
@@ -335,6 +338,7 @@ class _Body extends StatelessWidget {
                   if (state.accessDenied) ...[
                     SizedBox(height: 8.h),
                     ListGroup(
+                      edged: true,
                       children: [
                         ListGroupRow(
                           icon: Assets.icons.alarmOff,
@@ -407,20 +411,11 @@ class _Body extends StatelessWidget {
     }
     final id = await showSoundSheet(
       context,
-      title: soundtrack
-          ? strings.create_alarm_soundtrack
-          : strings.create_alarm_alarm_sound,
-      subtitle: soundtrack
-          ? strings.soundtrack_sheet_subtitle
-          : strings.alarm_sound_sheet_subtitle,
-      selectLabel: soundtrack
-          ? strings.soundtrack_sheet_select
-          : strings.alarm_sound_sheet_select,
+      soundtrack: soundtrack,
       options: options,
       selectedId: soundtrack
           ? state.draft.soundTrackId
           : state.draft.alarmSoundId,
-      playAlsoChooses: soundtrack,
     );
     if (id == null) return;
     bloc.add(

@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../gen/assets.gen.dart';
 import '../../main.dart';
 import '../theme/app_color.dart';
+import '../theme/app_theme.dart';
 import '../theme/dimension.dart';
 import 'app_svg_icon.dart';
 
@@ -20,7 +21,7 @@ class AddCard extends StatelessWidget {
     required this.subtitle,
     required this.label,
     this.onTap,
-    this.color = AppColor.cardColor,
+    this.color = AppColor.cardDeep,
   }) : accent = false;
 
   /// Just the quiet row (e.g. "New Reason" at the end of a picker); [color] is
@@ -29,7 +30,7 @@ class AddCard extends StatelessWidget {
     super.key,
     required this.label,
     this.onTap,
-    this.color = AppColor.cardColor,
+    this.color = AppColor.cardDeep,
     this.accent = false,
   }) : first = false,
        title = '',
@@ -37,7 +38,7 @@ class AddCard extends StatelessWidget {
 
   final bool first;
 
-  /// The card's fill.
+  /// The card's fill; the page's own near-black one has a hairline edge.
   final Color color;
 
   /// The row as a goal's "Add your first update": a bare gold plus and gold words on a
@@ -64,7 +65,7 @@ class AddCard extends StatelessWidget {
         color: accent ? AppColor.cardDeep : color,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20.r),
-          side: accent
+          side: accent || color == AppColor.cardDeep
               ? const BorderSide(color: AppColor.cardEdge)
               : BorderSide.none,
         ),
@@ -176,7 +177,14 @@ class AddCard extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: appTheme(context).textTheme.titleSmall,
+                style: appTheme(context).textTheme.titleSmall!
+                    .copyWith(
+                      fontSize: 17.spMin,
+                      fontWeight: Dimension.textSemiBold,
+                      letterSpacing: -0.2,
+                      color: AppColor.white,
+                    )
+                    .inter,
               ),
             ),
           ],

@@ -170,9 +170,11 @@ class PickRow extends StatelessWidget {
             // 12 all round: a one-line row stays 68 (44 + 24), a two-line
             // description no longer touches the edges.
             PickGround.list => REdgeInsets.all(_listRowPadding),
+            // 10 above and below: a one-line row stays 68, a wrapped
+            // description does not touch the edges.
             PickGround.sheet => REdgeInsets.symmetric(
               horizontal: 13,
-              vertical: 1,
+              vertical: 10,
             ),
           },
           decoration: BoxDecoration(

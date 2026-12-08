@@ -45,8 +45,9 @@ class ReasonLocalDataSourceImpl implements ReasonLocalDataSource {
   )..where((t) => t.id.equals(id))).watchSingleOrNull();
 
   @override
-  Future<ReasonRecord?> getReason(int id) =>
-      (db.select(db.reasonsTable)..where((t) => t.id.equals(id))).getSingleOrNull();
+  Future<ReasonRecord?> getReason(int id) => (db.select(
+    db.reasonsTable,
+  )..where((t) => t.id.equals(id))).getSingleOrNull();
 
   @override
   Future<void> saveRow(Map<String, dynamic> row) async {

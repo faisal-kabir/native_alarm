@@ -190,6 +190,24 @@ extension InterText on TextStyle {
     ],
   );
 
+  /// A tab's large title ("My Alarms"): Inter 32 / 500.
+  TextStyle get screenTitle => copyWith(
+    fontSize: 32.spMin,
+    fontWeight: Dimension.textMedium,
+    letterSpacing: -0.8,
+    height: 1.16,
+    color: AppColor.white,
+  ).inter;
+
+  /// A section's or a sheet's heading ("Next alarm"): Inter 20 / 600.
+  TextStyle get sectionTitle => copyWith(
+    fontSize: 20.spMin,
+    fontWeight: Dimension.textSemiBold,
+    letterSpacing: -0.4,
+    height: 24.5 / 20,
+    color: AppColor.white,
+  ).inter;
+
   /// Every role of a text theme in Inter (the onboarding's shell).
   static TextTheme theme(TextTheme base) =>
       base.apply(fontFamily: FontFamily.inter);

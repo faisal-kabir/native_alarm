@@ -12,6 +12,7 @@ import '../../../../core/widgets/rise_in.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../core/widgets/slot_meter.dart';
 import '../../../../main.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/reason.dart';
 import '../bloc/reasons_bloc.dart';
 import '../bloc/reasons_event.dart';
@@ -184,7 +185,7 @@ class _ReasonsViewState extends State<_ReasonsView>
                   strings.reasons_title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: appTheme(context).textTheme.headlineLarge,
+                  style: appTheme(context).textTheme.headlineLarge!.screenTitle,
                 ),
               ),
               Padding(

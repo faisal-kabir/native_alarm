@@ -11,6 +11,7 @@ import '../../../../core/widgets/app_alert.dart';
 import '../../../../core/widgets/section_header.dart';
 import '../../../../gen/assets.gen.dart';
 import '../../../../main.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../bloc/account_bloc.dart';
 import '../bloc/account_event.dart';
 import '../bloc/account_state.dart';
@@ -135,7 +136,7 @@ class _SettingsViewState extends State<_SettingsView>
                       strings.settings_title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: textTheme.headlineLarge,
+                      style: textTheme.headlineLarge!.screenTitle,
                     ),
                   ),
                   SizedBox(height: 16.h),

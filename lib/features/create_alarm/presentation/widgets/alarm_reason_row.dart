@@ -157,12 +157,12 @@ class _EmptyTileState extends State<_EmptyTile>
       child: CustomPaint(
         foregroundPainter: _DashedTile(_alpha),
         child: Container(
-          width: 46.r,
-          height: 46.r,
+          width: 42.r,
+          height: 42.r,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: AppColor.primary.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(15.r),
+            borderRadius: BorderRadius.circular(14.r),
           ),
           child: AppSvgIcon(
             Assets.icons.page.plus,
@@ -184,7 +184,7 @@ class _DashedTile extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     const w = 1.5;
-    final radius = 15 * size.width / 46 - w / 2;
+    final radius = 14 * size.width / 42 - w / 2;
     final path = Path()
       ..addRRect(
         RRect.fromRectAndRadius(

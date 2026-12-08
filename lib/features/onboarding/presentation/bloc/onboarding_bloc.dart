@@ -221,9 +221,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     final draft = _wakeDraft.copyWith(
       reasonId: reason.id,
       soundTrackId: state.answers.soundTrackId,
-      alarmSoundId: state.alarmSounds.isEmpty
-          ? null
-          : state.alarmSounds.first.id,
+      alarmSoundId: AlarmAudio.defaultOf(state.alarmSounds)?.id,
       again: state.answers.mirror == MorningAnswer.snooze ? 1 : 0,
     );
     final result = await createAlarmUseCase(

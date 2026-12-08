@@ -48,12 +48,12 @@ class OnboardingState extends Equatable {
   final OnboardingWork finishWork;
 
   /// The soundtrack that plays: the picked one, else the tone's ([toneTrackId]), else
-  /// the first row; null = "None".
+  /// the default row; null = "None".
   int? soundtrackFor(int? toneTrackId) {
     if (soundtrackChosen) return answers.soundTrackId;
     bool known(int? id) => soundtracks.any((t) => t.id == id);
     if (known(toneTrackId)) return toneTrackId;
-    return soundtracks.isEmpty ? null : soundtracks.first.id;
+    return AlarmAudio.defaultOf(soundtracks)?.id;
   }
 
   /// The soundtrack row with [id], if the device has it.

@@ -468,7 +468,7 @@ void main() {
       expect(find.text('What should wake you up?'), findsOneWidget);
       await tester.tap(find.text('Training'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Select Goal'));
+      await tester.tap(find.text('Use This Goal'));
       await tester.pumpAndSettle();
 
       expect(find.text('Training'), findsOneWidget);
