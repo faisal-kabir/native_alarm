@@ -172,7 +172,7 @@ abstract class AppLocalizations {
   /// No description provided for @tab_reasons.
   ///
   /// In en, this message translates to:
-  /// **'Goal'**
+  /// **'Goals'**
   String get tab_reasons;
 
   /// No description provided for @tab_settings.

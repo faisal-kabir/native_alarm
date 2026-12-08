@@ -23,9 +23,25 @@ abstract final class AppColor {
 
   // Floating tab bar (glass)
   static const Color tabIdle = Color(0xEBFFFFFF); // rgba(255,255,255,.92)
-  // Tint of the liquid glass tab bar: near-black and mostly clear.
-  static const Color glassTint = Color(0x1A101012);
-  static const Color tabLensTop = Color(0x29FFFFFF); // the selected tab's lens
+  static const Color dockFadeMid = Color(0x38000000);
+  static const Color dockFadeBottom = Color(0x66000000);
+  static const Color dockGlass = Color(0x611E1E20); // rgba(30,30,32,.38)
+  static const Color dockSheenTop = Color(0x12FFFFFF);
+  static const Color dockSheenBottom = Color(0x05FFFFFF);
+  static const Color dockRim = Color(0x1FFFFFFF);
+  static const Color dockRimTop = Color(0x47FFFFFF);
+  static const Color dockRimBottom = Color(0x0FFFFFFF);
+  static const Color dockGlow = Color(0x09FFFFFF);
+  static const Color dockEdgeLit = Color(0x6BFFFFFF);
+  static const Color dockEdgeOff = Color(0x00FFFFFF);
+  static const Color dockDrop = Color(0x6B000000);
+  static const Color dockDropNear = Color(0x40000000);
+  // The lens on the chosen tab.
+  static const Color lensTop = Color(0x29FFFFFF);
+  static const Color lensBottom = Color(0x14FFFFFF);
+  static const Color lensRimTop = Color(0x57FFFFFF);
+  static const Color lensRim = Color(0x14FFFFFF);
+  static const Color lensDrop = Color(0x2E000000);
 
   // Choice lists and step screens
   static const Color selectRing = Color(0xCC545458); // rgba(84,84,88,.8)

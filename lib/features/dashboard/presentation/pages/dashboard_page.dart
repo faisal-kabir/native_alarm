@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_color.dart';
@@ -46,6 +45,9 @@ class _DashboardViewState extends State<_DashboardView>
     with WidgetsBindingObserver {
   final PageController _pageController = PageController();
 
+  // The tab a tap is sliding to: the pages passed on the way are not selected.
+  int? _heading;
+
   // One page per tab, in tab order.
   static const List<Widget> _pages = [
     MyAlarmsPage(),
@@ -77,12 +79,27 @@ class _DashboardViewState extends State<_DashboardView>
     super.dispose();
   }
 
-  void _onTabTapped(int index) {
-    _pageController.animateToPage(
+  void _select(int index) {
+    final bloc = context.read<DashboardBloc>();
+    if (bloc.state.selectedIndex != index) {
+      bloc.add(DashboardTabChangedEvent(index));
+    }
+  }
+
+  // The lens goes straight to the tapped tab while the pages slide there.
+  Future<void> _onTabTapped(int index) async {
+    _heading = index;
+    _select(index);
+    await _pageController.animateToPage(
       index,
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeOutCubic,
     );
+    // A later tap took over, or the screen is gone.
+    if (!mounted || _heading != index) return;
+    _heading = null;
+    // A finger may have stopped the slide on another page.
+    _select(_pageController.page!.round());
   }
 
   @override
@@ -92,42 +109,46 @@ class _DashboardViewState extends State<_DashboardView>
     return AlarmEventListener(
       // On a cold start the splash plays over the home screen while it loads.
       child: SplashGate(
-        // The Material Scaffold is where the tabs' snackbars appear; GlassScaffold
-        // gives the tab bar's liquid glass a layer to refract the pages on.
         child: Scaffold(
           backgroundColor: AppColor.backgroundColor,
-          body: GlassScaffold(
-            backgroundColor: AppColor.backgroundColor,
-            bottomBar: BlocBuilder<DashboardBloc, DashboardState>(
-              builder: (context, state) => AppTabBar(
-                selectedIndex: state.selectedIndex,
-                onSelected: _onTabTapped,
-                items: [
-                  AppTabItem(
-                    label: strings.tab_alarms,
-                    icon: Assets.icons.alarm,
-                    activeIcon: Assets.icons.tab.alarmOn,
-                  ),
-                  AppTabItem(
-                    label: strings.tab_reasons,
-                    icon: Assets.icons.tab.reasons,
-                    activeIcon: Assets.icons.tab.reasonsOn,
-                  ),
-                  AppTabItem(
-                    label: strings.tab_settings,
-                    icon: Assets.icons.tab.settings,
-                    activeIcon: Assets.icons.tab.settingsOn,
-                  ),
-                ],
+          body: Stack(
+            children: [
+              PageView(
+                controller: _pageController,
+                onPageChanged: (index) {
+                  if (_heading == null) _select(index);
+                },
+                children: _pages,
               ),
-            ),
-            body: PageView(
-              controller: _pageController,
-              onPageChanged: (index) => context.read<DashboardBloc>().add(
-                DashboardTabChangedEvent(index),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: BlocBuilder<DashboardBloc, DashboardState>(
+                  builder: (context, state) => AppTabBar(
+                    selectedIndex: state.selectedIndex,
+                    onSelected: _onTabTapped,
+                    items: [
+                      AppTabItem(
+                        label: strings.tab_alarms,
+                        icon: Assets.icons.alarm,
+                        activeIcon: Assets.icons.tab.alarmOn,
+                      ),
+                      AppTabItem(
+                        label: strings.tab_reasons,
+                        icon: Assets.icons.tab.reasons,
+                        activeIcon: Assets.icons.tab.reasonsOn,
+                      ),
+                      AppTabItem(
+                        label: strings.tab_settings,
+                        icon: Assets.icons.tab.settings,
+                        activeIcon: Assets.icons.tab.settingsOn,
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              children: _pages,
-            ),
+            ],
           ),
         ),
       ),

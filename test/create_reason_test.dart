@@ -506,7 +506,7 @@ void main() {
       );
       await tester.pumpWidget(const MyApp());
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Goal').first);
+      await tester.tap(find.text('Goals').first);
       await tester.pumpAndSettle();
       await tester.tap(find.byType(AddCard));
       // The page slides in; the rows then rise in.
@@ -543,7 +543,7 @@ void main() {
         );
         await tester.pumpWidget(const MyApp());
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Goal').first);
+        await tester.tap(find.text('Goals').first);
         await tester.pumpAndSettle();
       }
 

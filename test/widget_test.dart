@@ -20,7 +20,7 @@ void main() {
     expect(find.text('Pick a time and a goal.'), findsOneWidget);
     // The glass lens draws a second copy of the selected tab's label.
     expect(find.text('Alarms'), findsWidgets);
-    expect(find.text('Goal'), findsWidgets);
+    expect(find.text('Goals'), findsWidgets);
     expect(find.text('Settings'), findsWidgets);
   });
 
@@ -31,7 +31,7 @@ void main() {
     await tester.pumpWidget(const MyApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Goal').first);
+    await tester.tap(find.text('Goals').first);
     await tester.pumpAndSettle();
     expect(find.text('My Goals'), findsOneWidget);
     expect(find.text('Add your first Goal'), findsOneWidget);
@@ -113,7 +113,7 @@ void main() {
       await tester.pumpWidget(const MyApp());
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Goal').first);
+      await tester.tap(find.text('Goals').first);
       await tester.pumpAndSettle();
 
       expect(find.text('First reason'), findsOneWidget);

@@ -5,7 +5,6 @@ import 'package:eala/core/constants/app_constant.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/di/injection.dart';
@@ -50,7 +49,6 @@ Future<void> main() async {
     url: AppConstant.SUPABASE_URL,
     publishableKey: AppConstant.SUPABASE_KEY,
   );
-  await LiquidGlassWidgets.initialize();
   // A fresh install opens on the onboarding (a failed read counts as finished: the
   // app is never locked behind it).
   showOnboarding = !(await instance<IsOnboardingDoneUseCase>()(NoParams()))
@@ -60,12 +58,7 @@ Future<void> main() async {
   unawaited(
     instance<NotificationService>().initialize(askPermission: !showOnboarding),
   );
-  runApp(
-    LiquidGlassWidgets.wrap(
-      child: const MyApp(),
-      brightnessResolver: Theme.maybeBrightnessOf,
-    ),
-  );
+  runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {

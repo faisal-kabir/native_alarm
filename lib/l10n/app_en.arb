@@ -12,7 +12,7 @@
   "alarm_permission_overlay": "Allow \"Display over other apps\" so the alarm screen can open while you are using the phone.",
   "alarm_permission_exact_alarm": "Allow exact alarms so the alarm rings on time.",
   "tab_alarms": "Alarms",
-  "tab_reasons": "Goal",
+  "tab_reasons": "Goals",
   "tab_settings": "Settings",
   "my_alarms_title": "My Alarms",
   "alarm_ringing_fallback_title": "Alarm",

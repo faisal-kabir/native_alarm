@@ -63,7 +63,7 @@ Future<FakeReasonRepository> openDetail(
   );
   await tester.pumpWidget(const MyApp());
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Goal').first);
+  await tester.tap(find.text('Goals').first);
   await tester.pumpAndSettle();
   await tester.tap(find.byType(ReasonRow));
   await tester.pumpAndSettle();

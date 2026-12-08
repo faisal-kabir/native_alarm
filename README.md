@@ -733,7 +733,7 @@ Common widgets live in `lib/core/widgets/`:
 | Widget | Purpose |
 |---|---|
 | `AppSvgIcon` | Tinted square SVG icon from `Assets.icons` |
-| `AppTabBar` / `AppTabItem` | iOS 26 **liquid glass** bottom tab bar (wraps `GlassTabBar.bottom`); must be the `bottomBar` of a `GlassScaffold` |
+| `AppTabBar` / `AppTabItem` | The floating glass tab bar: a brighter lens springs to the chosen tab, a pressed tab shrinks and the chosen icon bounces. Placed at the bottom of the screen's `Stack` |
 | `SectionHeader` | List heading: bold title + optional trailing control |
 | `AddCard` | The one way to add on every list: `first: true` = big empty-state card (gold plus, title, subtitle); `first: false` = quiet 58-tall row with a plus tile and `label`. `AddCard.row(label, color)` = just the row (a picker's "New Goal"; `color: AppColor.surfaceSecondary` inside a sheet); `accent: true` = a bare gold plus and gold words on a near-black card ("Add your first update") |
 | `SlotMeter` | "▬ ▬ ▬  Up to 3 ⓘ": how many of a limited number of places are used ("2 of 3"; full: a check and white "3 of 3"); more than five places draw narrower pills (goals: 10). The caller gives `semanticLabel` and what a tap explains |
@@ -765,13 +765,10 @@ Common widgets live in `lib/core/widgets/`:
 | `DictationBar` / `LiveMeter` / `DictationTranscript` | The listening panel: live transcript (newest word brightens, blinking caret), discard + live loudness meter + stop |
 | `SuggestionList` / `SuggestionListSkeleton` / `SuggestionError` / `SuggestionLabel` | Suggestions under a field, 3 at a time + "More ideas" (`expandable: false` = only the first 3); shimmer placeholder while they load; "Try again" row on failure; the small upper-case label |
 
-### Liquid Glass (iOS 26 look)
+### Tab bar glass
 
-- Package: **`liquid_glass_widgets`** (maintained, shader-based; works on iOS and Android with Impeller). It is initialised once in `main()` (`await LiquidGlassWidgets.initialize()` and `LiquidGlassWidgets.wrap(child: MyApp(), brightnessResolver: Theme.maybeBrightnessOf)`).
-- Use glass only for navigation chrome (tab bar, app bars). A screen that shows glass uses `GlassScaffold` (gives the glass a layer to draw on); the Dashboard is the only one today.
-- The tab bar is dark, mostly clear glass (`AppColor.glassTint` via `LiquidGlassSettings`) so it does not turn grey on the black background. The lens under the selected tab follows the selection with jelly physics, magnifies its icon, and can be dragged across tabs, like iOS 26.
-- Because the lens draws a second copy of the selected label, widget tests use `find.text('Alarms').first` / `findsWidgets` for tab labels.
-- Do not wrap ordinary content in glass; glass on glass degrades by design.
+- The tab bar's glass is our own (`BackdropFilter` blur + painted rim and lens in `AppTabBar`, colours `AppColor.dock*` / `lens*`), no glass package.
+- Use glass only for navigation chrome; do not wrap ordinary content in it.
 
 ### Auth (Supabase)
 
@@ -1032,10 +1029,10 @@ Package **`audioplayers`** (plays with the platform's own player, small). `Sampl
 | Tab | Page | Feature |
 |---|---|---|
 | 0 Alarms | `MyAlarmsPage` | `lib/features/my_alarms/` (slot meter, the saved alarms as `AlarmCard`s, add card → Create Alarm) |
-| 1 Goal | `ReasonsPage` | `lib/features/reasons/` (list of saved goals; created through Create Goal). The tab's label is `tab_reasons` = "Goal" |
+| 1 Goals | `ReasonsPage` | `lib/features/reasons/` (list of saved goals; created through Create Goal). The tab's label is `tab_reasons` = "Goals" |
 | 2 Settings | `SettingsPage` | `lib/features/settings/` (account card and Profile with Apple / Google sign-in, notification switches, support and legal rows) |
 
-- Tapping a tab calls `PageController.animateToPage`; swiping the pages sends `DashboardTabChangedEvent`, and `DashboardBloc` (selected index only) drives the tab bar highlight.
+- Tapping a tab moves the lens there at once and calls `PageController.animateToPage` (pages passed on the way are not selected); swiping the pages sends `DashboardTabChangedEvent`, and `DashboardBloc` (selected index only) drives the tab bar highlight.
 - Each tab is its own feature with its own BLoC provided inside its page (`instance<…Bloc>()`); the Dashboard holds no tab data. A tab page that must keep its state while another tab shows uses `AutomaticKeepAliveClientMixin`.
 - To add a tab, add its two icons (outline + solid, in `assets/icons/tab/`), string, page and an `AppTabItem` in `DashboardPage`.
 - Each tab page wraps its own content in `SafeArea(bottom: false)` and leaves ~100 bottom padding so content scrolls clear of the tab bar.

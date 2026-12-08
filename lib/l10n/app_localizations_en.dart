@@ -53,7 +53,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tab_alarms => 'Alarms';
 
   @override
-  String get tab_reasons => 'Goal';
+  String get tab_reasons => 'Goals';
 
   @override
   String get tab_settings => 'Settings';
