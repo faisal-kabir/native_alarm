@@ -195,9 +195,63 @@ class _SoundSheet extends StatefulWidget {
 }
 
 class _SoundSheetState extends State<_SoundSheet> {
+  late int? _value = widget.selectedId;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppSheet(
+      title: widget.title,
+      subtitle: widget.subtitle,
+      footer: PillButton(
+        enabled: true,
+        label: widget.selectLabel,
+        onPressed: () => AppSheetScope.of(context).close(_value),
+      ),
+      body: Padding(
+        padding: REdgeInsets.all(3),
+        child: AlarmAudioList(
+          options: widget.options,
+          selectedId: _value,
+          playAlsoChooses: widget.playAlsoChooses,
+          animateIn: false,
+          rowColor: AppColor.surfaceSecondary,
+          onSelected: (id) => setState(() => _value = id),
+        ),
+      ),
+    );
+  }
+}
+
+/// The sound rows of [showSoundSheet] (and of the onboarding's soundtrack screen):
+/// the app's choice list, each row with audio ending in a play button that plays its
+/// file (the downloaded copy, else the server's); a row with no audio ("None") is grey
+/// and silent. With [playAlsoChooses] playing a row also chooses it. It owns its
+/// player, so nothing keeps sounding once it is gone.
+class AlarmAudioList extends StatefulWidget {
+  const AlarmAudioList({
+    super.key,
+    required this.options,
+    required this.selectedId,
+    required this.onSelected,
+    required this.playAlsoChooses,
+    this.animateIn = true,
+    this.rowColor = AppColor.cardColor,
+  });
+
+  final List<AlarmAudio> options;
+  final int? selectedId;
+  final ValueChanged<int> onSelected;
+  final bool playAlsoChooses;
+  final bool animateIn;
+  final Color rowColor;
+
+  @override
+  State<AlarmAudioList> createState() => _AlarmAudioListState();
+}
+
+class _AlarmAudioListState extends State<AlarmAudioList> {
   final SamplePlayer _player = instance<SamplePlayer>();
   late final StreamSubscription<void> _done;
-  late int? _value = widget.selectedId;
   int? _playingId;
 
   // Bumped on every play / stop, so a slow start that finishes late is ignored.
@@ -228,7 +282,7 @@ class _SoundSheetState extends State<_SoundSheet> {
       await _player.stop();
       return;
     }
-    if (widget.playAlsoChooses) setState(() => _value = option.id);
+    if (widget.playAlsoChooses) widget.onSelected(option.id);
     _setPlaying(option.id);
     try {
       final file = option.audioFile;
@@ -249,53 +303,41 @@ class _SoundSheetState extends State<_SoundSheet> {
   Widget build(BuildContext context) {
     final strings = appLanguage(context);
     final byId = {for (final o in widget.options) o.id: o};
-    return AppSheet(
-      title: widget.title,
-      subtitle: widget.subtitle,
-      footer: PillButton(
-        enabled: true,
-        label: widget.selectLabel,
-        onPressed: () => AppSheetScope.of(context).close(_value),
-      ),
-      body: Padding(
-        padding: REdgeInsets.all(3),
-        child: AnimatedSelectList(
-          items: [
-            for (final o in widget.options)
-              SelectItem(
-                id: o.id,
-                title: o.title,
-                subtitle: o.description,
-                // A silent row ("None") is grey.
-                tint: o.audio == null
-                    ? AppColor.textMuted
-                    : AppColor.tintOf(o.color),
-                iconPath: o.icon,
-                iconFile: o.iconFile,
-              ),
-          ],
-          selectedId: _value,
-          animateIn: false,
-          rowColor: AppColor.surfaceSecondary,
-          onSelected: (item) {
-            HapticFeedback.selectionClick();
-            setState(() => _value = item.id as int);
-          },
-          markBuilder: (item, selected) {
-            final option = byId[item.id]!;
-            if (option.audio == null) return const SizedBox.shrink();
-            final playing = _playingId == option.id;
-            return PlayButton(
-              label: playing
-                  ? strings.voice_stop(option.title)
-                  : strings.voice_play(option.title),
-              filled: selected || playing,
-              playing: playing,
-              onTap: () => _togglePlay(option),
-            );
-          },
-        ),
-      ),
+    return AnimatedSelectList(
+      items: [
+        for (final o in widget.options)
+          SelectItem(
+            id: o.id,
+            title: o.title,
+            subtitle: o.description,
+            // A silent row ("None") is grey.
+            tint: o.audio == null
+                ? AppColor.textMuted
+                : AppColor.tintOf(o.color),
+            iconPath: o.icon,
+            iconFile: o.iconFile,
+          ),
+      ],
+      selectedId: widget.selectedId,
+      animateIn: widget.animateIn,
+      rowColor: widget.rowColor,
+      onSelected: (item) {
+        HapticFeedback.selectionClick();
+        widget.onSelected(item.id as int);
+      },
+      markBuilder: (item, selected) {
+        final option = byId[item.id]!;
+        if (option.audio == null) return const SizedBox.shrink();
+        final playing = _playingId == option.id;
+        return PlayButton(
+          label: playing
+              ? strings.voice_stop(option.title)
+              : strings.voice_play(option.title),
+          filled: selected || playing,
+          playing: playing,
+          onTap: () => _togglePlay(option),
+        );
+      },
     );
   }
 }

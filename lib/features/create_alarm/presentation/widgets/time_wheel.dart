@@ -190,7 +190,7 @@ class _ColumnState<T> extends State<_Column<T>> {
                         style: style.copyWith(
                           color: i == active
                               ? AppColor.white
-                              : AppColor.textSecondary,
+                              : AppColor.textGrey,
                         ),
                       ),
                     ),

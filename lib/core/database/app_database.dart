@@ -4,6 +4,7 @@ import '../../features/alarm/data/models/alarms_table.dart';
 import '../../features/alarm_audio/data/models/alarm_audios_table.dart';
 import '../../features/area_of_life/data/models/areas_of_life_table.dart';
 import '../../features/goal_topic/data/models/goal_topics_table.dart';
+import '../../features/onboarding/data/models/onboarding_table.dart';
 import '../../features/reasons/data/models/reasons_table.dart';
 import '../../features/settings/data/models/settings_table.dart';
 import '../../features/voice/data/models/voices_table.dart';
@@ -22,13 +23,14 @@ part 'app_database.g.dart';
     AlarmAudiosTable,
     GoalTopicsTable,
     GeneralWhysTable,
+    OnboardingTable,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -77,6 +79,14 @@ class AppDatabase extends _$AppDatabase {
       if (from < 12) {
         await m.createTable(goalTopicsTable);
         await m.createTable(generalWhysTable);
+      }
+      // v13: the onboarding table (a row = the onboarding is finished). An install
+      // that already ran an older version has been used without it, so it counts as
+      // finished (nothing to send): only a fresh install opens on the onboarding.
+      if (from < 13) {
+        await m.createTable(onboardingTable);
+        await into(onboardingTable)
+            .insert(const OnboardingTableCompanion(uploaded: Value(true)));
       }
     },
   );

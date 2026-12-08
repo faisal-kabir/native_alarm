@@ -34,11 +34,6 @@ abstract final class AppColor {
   static const Color fieldHint = Color(0x47F7F5F1); // rgba(247,245,241,.28)
   static const Color fieldRule = Color(0x80545458); // rgba(84,84,88,.5)
   static const Color textTertiary = Color(0x73EBEBF5); // rgba(235,235,245,.45)
-  // Outline of the round play button before its row is chosen.
-  static const Color playIdleBorder = Color(
-    0x2EEBEBF5,
-  ); // rgba(235,235,245,.18)
-
   // Success (the "reason is ready" seal).
   static const Color success = Color(0xFF30D158);
 
@@ -68,9 +63,8 @@ abstract final class AppColor {
   static const Color snooze = Color(0xFF1FB247);
   static const Color stopInk = Color(0xFF1E1E1E);
 
-  /// A sheet's backdrop (and its shadow) and a soft drop shadow under raised controls.
+  /// A sheet's backdrop (and its shadow).
   static const Color scrim = Color(0x80000000);
-  static const Color shadowSoft = Color(0x1F000000);
 
   /// The round clear button at the end of a text field.
   static const Color clearButton = Color(0x52EBEBF5); // rgba(235,235,245,.32)
@@ -81,8 +75,67 @@ abstract final class AppColor {
   /// A page dot that is not the current one.
   static const Color dotIdle = Color(0x40EBEBF5); // rgba(235,235,245,.25)
 
-  /// iOS's raised segment in a segmented control.
-  static const Color segmentRaised = Color(0xFF636366);
+  /// The prototype's newer flat cards (alarm cards, the onboarding): a deeper fill
+  /// than [cardColor], a 1 pt [cardEdge] round it, and its solid greys.
+  static const Color cardDeep = Color(0xFF121212);
+  static const Color cardEdge = Color(0xFF1E1E1E);
+  static const Color textGrey = Color(0xFFA3A3A3);
+  static const Color textGreyDim = Color(0xFF6F6F6F);
+
+  /// iOS systemGray: a chosen day on an alarm that is switched off.
+  static const Color systemGray = Color(0xFF8E8E93);
+
+  /// The dashed ring of a day another alarm time already rings on.
+  static const Color dayAwayEdge = Color(0x47EBEBF5); // rgba(235,235,245,.28)
+
+  // The onboarding (its blooms, glows, sheets and demo phone parts).
+  static const Color accentSoft = Color(0x24FF9A3C);
+  static const Color alarmLit = Color(0x2EFF9A3C);
+  static const Color appIconGlow = Color(0x47FF9A3C);
+  static const Color appIconRim = Color(0x1FFFFFFF);
+  static const Color barTrack = Color(0x2EFFFFFF);
+  static const Color primaryLight = Color(0xFFFFB774);
+  static const Color primaryDeep = Color(0xFFD9781F);
+  static const Color primaryDeeper = Color(0xFFA85A14);
+  static const Color bloomBlue = Color(0xFF6F93BE);
+  static const Color bloomLilac = Color(0xFF9490BE);
+  static const Color bloomRose = Color(0xFFC97BAE);
+  static const Color lilacLight = Color(0xFFC9C6EC);
+
+  /// A sample's waveform: its unplayed bars and the clock beside it.
+  static const Color waveBar = Color(0x59A9A7C6);
+  static const Color waveMuted = Color(0xFF8A87AE);
+  static const Color beckon = Color(0xE6FF9A3C);
+  static const Color clockKnobShadow = Color(0x40000000);
+  static const Color glassEdge = Color(0x17FFFFFF);
+  static const Color glassFill = Color(0x06FFFFFF);
+  static const Color grabber = Color(0x33FFFFFF);
+  static const Color holdEdge = Color(0x99FF9A3C);
+  static const Color holdGlow = Color(0x80FF9A3C);
+  static const Color kickShadow = Color(0x73000000);
+  static const Color knobCatch = Color(0x8CFFD68C);
+  static const Color knobDark = Color(0xFF161618);
+  static const Color knobMid = Color(0xFF232325);
+  static const Color knobShadow = Color(0x8C000000);
+  static const Color lyricHalo = Color(0x8CFFB774);
+  static const Color noticeText = Color(0xFFDDDDDD);
+  static const Color offerCardEdge = Color(0x73FF9A3C);
+  static const Color offerCardFill = Color(0x14FF9A3C);
+  static const Color offerSheet = Color(0xF0111111);
+  static const Color offerSheetEdge = Color(0x14FFFFFF);
+  static const Color offerVeil = Color(0x6B000000);
+  static const Color onSelected2 = Color(0xFF555555);
+  static const Color pickRing = Color(0x4CFFFFFF);
+  static const Color playSweep = Color(0x73FFFFFF);
+  static const Color segShadow = Color(0x2E000000);
+  static const Color selected2 = Color(0xFFF1F1F1);
+  static const Color silentOn = Color(0xFF5E5CE6);
+  static const Color slideShine = Color(0xFFF2F2F7);
+  static const Color slideWakeColor = Color(0xBFFF9A3C);
+  static const Color teaseGlow = Color(0xB2FF9A3C);
+  static const Color ringTitle = Color(0xFF98989D);
+  static const Color writePlaceholder = Color(0x47FFFFFF);
+  static const Color yearDot = Color(0x24FFFFFF);
 
   static const Color white = Color(0xFFFFFFFF);
   static const Color transparent = Colors.transparent;

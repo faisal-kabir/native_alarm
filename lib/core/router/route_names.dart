@@ -13,4 +13,8 @@ abstract class RouteNames {
   static const profilePath = '/profile';
   static const editAlarm = 'editAlarm';
   static const editAlarmPath = '/editAlarm';
+  static const onboarding = 'onboarding';
+
+  /// One onboarding screen: `/onboarding/<step name>` (`OnboardingStep.path`).
+  static const onboardingPath = '/onboarding/:step';
 }

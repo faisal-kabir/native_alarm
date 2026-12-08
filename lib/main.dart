@@ -9,6 +9,8 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/di/injection.dart';
+import 'core/usecase/usecase.dart';
+import 'features/onboarding/domain/usecases/onboarding_usecases.dart';
 import 'core/firebase/firebase_initializer.dart';
 import 'core/notification/fcm_background_handler.dart';
 import 'core/notification/notification_service.dart';
@@ -49,8 +51,15 @@ Future<void> main() async {
     publishableKey: AppConstant.SUPABASE_KEY,
   );
   await LiquidGlassWidgets.initialize();
-  // Not awaited: the permission prompt and token request must not delay the first frame.
-  unawaited(instance<NotificationService>().initialize());
+  // A fresh install opens on the onboarding (a failed read counts as finished: the
+  // app is never locked behind it).
+  showOnboarding = !(await instance<IsOnboardingDoneUseCase>()(NoParams()))
+      .getOrElse(() => true);
+  // Not awaited: the permission prompt and token request must not delay the first
+  // frame. During the onboarding its own screen asks for notifications.
+  unawaited(
+    instance<NotificationService>().initialize(askPermission: !showOnboarding),
+  );
   runApp(
     LiquidGlassWidgets.wrap(
       child: const MyApp(),

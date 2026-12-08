@@ -25,6 +25,7 @@ import '../bloc/create_alarm_event.dart';
 import '../bloc/create_alarm_state.dart';
 import '../widgets/alarm_pickers.dart';
 import '../widgets/alarm_reason_row.dart';
+import '../../../../core/widgets/segmented_control.dart';
 import '../widgets/ring_again_control.dart';
 import '../widgets/schedule_cards.dart';
 

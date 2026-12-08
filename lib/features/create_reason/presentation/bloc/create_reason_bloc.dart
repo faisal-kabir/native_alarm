@@ -13,6 +13,7 @@ import '../../../goal_topic/domain/usecases/watch_goal_topics_usecase.dart';
 import '../../../reasons/domain/entities/new_reason.dart';
 import '../../../reasons/domain/entities/reason_draft.dart';
 import '../../../reasons/domain/usecases/create_reason_usecase.dart';
+import '../../../reasons/domain/usecases/update_reason_usecase.dart';
 import '../../../sound/domain/usecases/get_sound_types_usecase.dart';
 import '../../../voice/domain/entities/voice.dart';
 import '../../../voice/domain/usecases/refresh_voices_usecase.dart';
@@ -31,6 +32,7 @@ class CreateReasonBloc extends Bloc<CreateReasonEvent, CreateReasonState> {
   final RefreshVoicesUseCase refreshVoicesUseCase;
   final GetSoundTypesUseCase getSoundTypesUseCase;
   final CreateReasonUseCase createReasonUseCase;
+  final UpdateReasonUseCase updateReasonUseCase;
 
   CreateReasonBloc(
     this.watchTopicsUseCase,
@@ -40,6 +42,7 @@ class CreateReasonBloc extends Bloc<CreateReasonEvent, CreateReasonState> {
     this.refreshVoicesUseCase,
     this.getSoundTypesUseCase,
     this.createReasonUseCase,
+    this.updateReasonUseCase,
   ) : super(const CreateReasonState()) {
     on<LoadTopicsEvent>(_onLoadTopics);
     on<RefreshTopicsEvent>(_onRefreshTopics);
@@ -235,20 +238,21 @@ class CreateReasonBloc extends Bloc<CreateReasonEvent, CreateReasonState> {
       return;
     }
     emit(state.copyWith(saveStatus: SaveStatus.saving));
-    final result = await createReasonUseCase(
-      NewReason(
-        name: topic,
-        draft: ReasonDraft(
-          topic: topic,
-          focus: state.focus,
-          purpose: state.purpose.trim(),
-          why: state.matter.trim(),
-          soundTypeId: sound.id,
-          voiceId: voiceId,
-          lengthSeconds: state.lengthSeconds,
-        ),
-      ),
+    final draft = ReasonDraft(
+      topic: topic,
+      focus: state.focus,
+      purpose: state.purpose.trim(),
+      why: state.matter.trim(),
+      soundTypeId: sound.id,
+      voiceId: voiceId,
+      lengthSeconds: state.lengthSeconds,
+      obstacle: event.obstacle,
     );
+    // Saved once already (the onboarding's "Tweak it"): the same goal changes.
+    final saved = state.createdReason;
+    final result = saved == null
+        ? await createReasonUseCase(NewReason(name: topic, draft: draft))
+        : await updateReasonUseCase(UpdateReasonParams(saved.id, draft));
     result.fold(
       (failure) => emit(state.copyWith(saveStatus: SaveStatus.failed)),
       (reason) => emit(

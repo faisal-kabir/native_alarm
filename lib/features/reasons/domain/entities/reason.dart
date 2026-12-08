@@ -41,6 +41,10 @@ class Reason extends Equatable {
   /// alarm at most: null means it is free for a new alarm.
   final int? alarmId;
 
+  /// What gets in the way of getting up (`reason.obstacle`, e.g. "snooze"); null when
+  /// it was never asked (only the onboarding asks it today).
+  final String? obstacle;
+
   const Reason({
     required this.id,
     required this.name,
@@ -57,6 +61,7 @@ class Reason extends Equatable {
     this.voice,
     this.createdAt,
     this.alarmId,
+    this.obstacle,
   });
 
   /// What the goal is about, e.g. "Getting fit"; for a reason made before topics
@@ -76,6 +81,7 @@ class Reason extends Equatable {
     soundTypeId: soundTypeId,
     voiceId: voiceId,
     lengthSeconds: lengthSeconds,
+    obstacle: obstacle,
   );
 
   @override
@@ -95,5 +101,6 @@ class Reason extends Equatable {
     voice,
     createdAt,
     alarmId,
+    obstacle,
   ];
 }

@@ -19,7 +19,7 @@ Instructions for Claude working on this repo. They hold no matter which Claude a
 
 ## Reuse, size and clean code
 - Reuse existing widgets and animations; extend them with an option, never write a parallel copy. Check README §13 and `lib/core/widgets/` first (e.g. `RiseIn`, `SlidingBorderScope`, `AnimatedSelectList`, `PillButton`, `showAppSheet`, `showChoiceSheet`, `showTextSheet`, `showAppAlert`, `ListGroup`).
-- Add an asset only when a screen uses it; copy just the files the screen references. Keep one copy of each icon shape. Prefer SVG. Exception: keep `assets/logo.png` (launcher-icon source).
+- Add an asset only when a screen uses it; copy just the files the screen references. Keep one copy of each icon shape. Prefer SVG.
 - Remove code that changes nothing (framework defaults, unused args, unsupported platforms, debug leftovers) on your own, unasked.
 - Animations must be cheap: FadeTransition over Opacity, RepaintBoundary around per-frame painters, skip controllers under reduce-motion, dispose everything (README "Animation performance rules").
 

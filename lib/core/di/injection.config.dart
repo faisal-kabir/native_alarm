@@ -149,6 +149,16 @@ import 'package:eala/features/goal_topic/domain/usecases/watch_goal_topics_useca
     as _i688;
 import 'package:eala/features/my_alarms/presentation/bloc/my_alarms_bloc.dart'
     as _i1005;
+import 'package:eala/features/onboarding/data/datasources/onboarding_data_sources.dart'
+    as _i418;
+import 'package:eala/features/onboarding/data/repositories/onboarding_repository_impl.dart'
+    as _i20;
+import 'package:eala/features/onboarding/domain/repositories/onboarding_repository.dart'
+    as _i226;
+import 'package:eala/features/onboarding/domain/usecases/onboarding_usecases.dart'
+    as _i913;
+import 'package:eala/features/onboarding/presentation/bloc/onboarding_bloc.dart'
+    as _i864;
 import 'package:eala/features/reason_detail/domain/usecases/delete_reason_with_alarm_usecase.dart'
     as _i874;
 import 'package:eala/features/reason_detail/presentation/bloc/reason_detail_bloc.dart'
@@ -312,6 +322,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i693.UserProfileRemoteDataSource>(
       () => _i693.UserProfileRemoteDataSourceImpl(gh<_i454.SupabaseClient>()),
     );
+    gh.lazySingleton<_i418.OnboardingLocalDataSource>(
+      () => _i418.OnboardingLocalDataSourceImpl(gh<_i81.AppDatabase>()),
+    );
     gh.lazySingleton<_i276.AlarmLocalDataSource>(
       () => _i276.AlarmLocalDataSourceImpl(gh<_i81.AppDatabase>()),
     );
@@ -334,6 +347,12 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i118.NotificationService(
         gh<_i892.FirebaseMessaging>(),
         gh<_i153.LocalNotificationPresenter>(),
+      ),
+    );
+    gh.lazySingleton<_i418.OnboardingRemoteDataSource>(
+      () => _i418.OnboardingRemoteDataSourceImpl(
+        gh<_i454.SupabaseClient>(),
+        gh<_i712.OwnUserId>(),
       ),
     );
     gh.lazySingleton<_i181.AlarmRemoteDataSource>(
@@ -385,6 +404,11 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i1032.AlarmRepository>(
       () => _i695.AlarmRepositoryImpl(gh<_i276.AlarmLocalDataSource>()),
+    );
+    gh.lazySingleton<_i418.NotificationPermissionDataSource>(
+      () => _i418.NotificationPermissionDataSourceImpl(
+        gh<_i118.NotificationService>(),
+      ),
     );
     gh.lazySingleton<_i222.GoalTopicRepository>(
       () => _i410.GoalTopicRepositoryImpl(
@@ -469,6 +493,13 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i258.WatchAlarmsUseCase>(
       () => _i258.WatchAlarmsUseCase(gh<_i1032.AlarmRepository>()),
     );
+    gh.lazySingleton<_i226.OnboardingRepository>(
+      () => _i20.OnboardingRepositoryImpl(
+        gh<_i418.OnboardingLocalDataSource>(),
+        gh<_i418.OnboardingRemoteDataSource>(),
+        gh<_i418.NotificationPermissionDataSource>(),
+      ),
+    );
     gh.lazySingleton<_i616.RefreshGoalTopicsUseCase>(
       () => _i616.RefreshGoalTopicsUseCase(gh<_i222.GoalTopicRepository>()),
     );
@@ -536,6 +567,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i23.ReasonRepository>(),
       ),
     );
+    gh.factory<_i743.ReasonsBloc>(
+      () => _i743.ReasonsBloc(
+        gh<_i305.WatchReasonsUseCase>(),
+        gh<_i4.RefreshReasonsUseCase>(),
+        gh<_i258.WatchAlarmsUseCase>(),
+      ),
+    );
     gh.factory<_i946.CreateReasonBloc>(
       () => _i946.CreateReasonBloc(
         gh<_i688.WatchGoalTopicsUseCase>(),
@@ -545,13 +583,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i414.RefreshVoicesUseCase>(),
         gh<_i902.GetSoundTypesUseCase>(),
         gh<_i1004.CreateReasonUseCase>(),
-      ),
-    );
-    gh.factory<_i743.ReasonsBloc>(
-      () => _i743.ReasonsBloc(
-        gh<_i305.WatchReasonsUseCase>(),
-        gh<_i4.RefreshReasonsUseCase>(),
-        gh<_i258.WatchAlarmsUseCase>(),
+        gh<_i39.UpdateReasonUseCase>(),
       ),
     );
     gh.lazySingleton<_i40.UploadPendingAlarmsUseCase>(
@@ -588,11 +620,38 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i375.WatchAreasOfLifeUseCase>(
       () => _i375.WatchAreasOfLifeUseCase(gh<_i650.AreaOfLifeRepository>()),
     );
+    gh.lazySingleton<_i913.IsOnboardingDoneUseCase>(
+      () => _i913.IsOnboardingDoneUseCase(gh<_i226.OnboardingRepository>()),
+    );
+    gh.lazySingleton<_i913.FinishOnboardingUseCase>(
+      () => _i913.FinishOnboardingUseCase(gh<_i226.OnboardingRepository>()),
+    );
+    gh.lazySingleton<_i913.UploadPendingOnboardingUseCase>(
+      () => _i913.UploadPendingOnboardingUseCase(
+        gh<_i226.OnboardingRepository>(),
+      ),
+    );
+    gh.lazySingleton<_i913.RequestNotificationsUseCase>(
+      () => _i913.RequestNotificationsUseCase(gh<_i226.OnboardingRepository>()),
+    );
     gh.lazySingleton<_i619.RefreshAlarmAudioUseCase>(
       () => _i619.RefreshAlarmAudioUseCase(gh<_i1012.AlarmAudioRepository>()),
     );
     gh.lazySingleton<_i393.WatchAlarmAudioUseCase>(
       () => _i393.WatchAlarmAudioUseCase(gh<_i1012.AlarmAudioRepository>()),
+    );
+    gh.factory<_i864.OnboardingBloc>(
+      () => _i864.OnboardingBloc(
+        gh<_i131.EnsureSignedInUseCase>(),
+        gh<_i619.RefreshAlarmAudioUseCase>(),
+        gh<_i393.WatchAlarmAudioUseCase>(),
+        gh<_i278.RequestAlarmAccessUseCase>(),
+        gh<_i278.HasAlarmAccessUseCase>(),
+        gh<_i73.CreateAlarmUseCase>(),
+        gh<_i887.UpdateUserNameUseCase>(),
+        gh<_i913.RequestNotificationsUseCase>(),
+        gh<_i913.FinishOnboardingUseCase>(),
+      ),
     );
     gh.lazySingleton<_i874.DeleteReasonWithAlarmUseCase>(
       () => _i874.DeleteReasonWithAlarmUseCase(
@@ -669,6 +728,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i619.RefreshAlarmAudioUseCase>(),
         gh<_i119.SyncSystemAlarmsUseCase>(),
         gh<_i40.UploadPendingAlarmsUseCase>(),
+        gh<_i913.UploadPendingOnboardingUseCase>(),
       ),
     );
     return this;

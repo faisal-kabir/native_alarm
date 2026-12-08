@@ -3785,6 +3785,255 @@ class GeneralWhysTableCompanion extends UpdateCompanion<GeneralWhyRecord> {
   }
 }
 
+class $OnboardingTableTable extends OnboardingTable
+    with TableInfo<$OnboardingTableTable, OnboardingRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $OnboardingTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _answersMeta = const VerificationMeta(
+    'answers',
+  );
+  @override
+  late final GeneratedColumn<String> answers = GeneratedColumn<String>(
+    'answers',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('{}'),
+  );
+  static const VerificationMeta _uploadedMeta = const VerificationMeta(
+    'uploaded',
+  );
+  @override
+  late final GeneratedColumn<bool> uploaded = GeneratedColumn<bool>(
+    'uploaded',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("uploaded" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, answers, uploaded];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'onboarding';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<OnboardingRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('answers')) {
+      context.handle(
+        _answersMeta,
+        answers.isAcceptableOrUnknown(data['answers']!, _answersMeta),
+      );
+    }
+    if (data.containsKey('uploaded')) {
+      context.handle(
+        _uploadedMeta,
+        uploaded.isAcceptableOrUnknown(data['uploaded']!, _uploadedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  OnboardingRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return OnboardingRecord(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      answers: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}answers'],
+      )!,
+      uploaded: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}uploaded'],
+      )!,
+    );
+  }
+
+  @override
+  $OnboardingTableTable createAlias(String alias) {
+    return $OnboardingTableTable(attachedDatabase, alias);
+  }
+}
+
+class OnboardingRecord extends DataClass
+    implements Insertable<OnboardingRecord> {
+  final int id;
+  final String answers;
+  final bool uploaded;
+  const OnboardingRecord({
+    required this.id,
+    required this.answers,
+    required this.uploaded,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['answers'] = Variable<String>(answers);
+    map['uploaded'] = Variable<bool>(uploaded);
+    return map;
+  }
+
+  OnboardingTableCompanion toCompanion(bool nullToAbsent) {
+    return OnboardingTableCompanion(
+      id: Value(id),
+      answers: Value(answers),
+      uploaded: Value(uploaded),
+    );
+  }
+
+  factory OnboardingRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return OnboardingRecord(
+      id: serializer.fromJson<int>(json['id']),
+      answers: serializer.fromJson<String>(json['answers']),
+      uploaded: serializer.fromJson<bool>(json['uploaded']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'answers': serializer.toJson<String>(answers),
+      'uploaded': serializer.toJson<bool>(uploaded),
+    };
+  }
+
+  OnboardingRecord copyWith({int? id, String? answers, bool? uploaded}) =>
+      OnboardingRecord(
+        id: id ?? this.id,
+        answers: answers ?? this.answers,
+        uploaded: uploaded ?? this.uploaded,
+      );
+  OnboardingRecord copyWithCompanion(OnboardingTableCompanion data) {
+    return OnboardingRecord(
+      id: data.id.present ? data.id.value : this.id,
+      answers: data.answers.present ? data.answers.value : this.answers,
+      uploaded: data.uploaded.present ? data.uploaded.value : this.uploaded,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OnboardingRecord(')
+          ..write('id: $id, ')
+          ..write('answers: $answers, ')
+          ..write('uploaded: $uploaded')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, answers, uploaded);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is OnboardingRecord &&
+          other.id == this.id &&
+          other.answers == this.answers &&
+          other.uploaded == this.uploaded);
+}
+
+class OnboardingTableCompanion extends UpdateCompanion<OnboardingRecord> {
+  final Value<int> id;
+  final Value<String> answers;
+  final Value<bool> uploaded;
+  const OnboardingTableCompanion({
+    this.id = const Value.absent(),
+    this.answers = const Value.absent(),
+    this.uploaded = const Value.absent(),
+  });
+  OnboardingTableCompanion.insert({
+    this.id = const Value.absent(),
+    this.answers = const Value.absent(),
+    this.uploaded = const Value.absent(),
+  });
+  static Insertable<OnboardingRecord> custom({
+    Expression<int>? id,
+    Expression<String>? answers,
+    Expression<bool>? uploaded,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (answers != null) 'answers': answers,
+      if (uploaded != null) 'uploaded': uploaded,
+    });
+  }
+
+  OnboardingTableCompanion copyWith({
+    Value<int>? id,
+    Value<String>? answers,
+    Value<bool>? uploaded,
+  }) {
+    return OnboardingTableCompanion(
+      id: id ?? this.id,
+      answers: answers ?? this.answers,
+      uploaded: uploaded ?? this.uploaded,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (answers.present) {
+      map['answers'] = Variable<String>(answers.value);
+    }
+    if (uploaded.present) {
+      map['uploaded'] = Variable<bool>(uploaded.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OnboardingTableCompanion(')
+          ..write('id: $id, ')
+          ..write('answers: $answers, ')
+          ..write('uploaded: $uploaded')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3804,6 +4053,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $GeneralWhysTableTable generalWhysTable = $GeneralWhysTableTable(
     this,
   );
+  late final $OnboardingTableTable onboardingTable = $OnboardingTableTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3817,6 +4069,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     alarmAudiosTable,
     goalTopicsTable,
     generalWhysTable,
+    onboardingTable,
   ];
 }
 
@@ -5865,6 +6118,177 @@ typedef $$GeneralWhysTableTableProcessedTableManager =
       GeneralWhyRecord,
       PrefetchHooks Function()
     >;
+typedef $$OnboardingTableTableCreateCompanionBuilder =
+    OnboardingTableCompanion Function({
+      Value<int> id,
+      Value<String> answers,
+      Value<bool> uploaded,
+    });
+typedef $$OnboardingTableTableUpdateCompanionBuilder =
+    OnboardingTableCompanion Function({
+      Value<int> id,
+      Value<String> answers,
+      Value<bool> uploaded,
+    });
+
+class $$OnboardingTableTableFilterComposer
+    extends Composer<_$AppDatabase, $OnboardingTableTable> {
+  $$OnboardingTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get answers => $composableBuilder(
+    column: $table.answers,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get uploaded => $composableBuilder(
+    column: $table.uploaded,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$OnboardingTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $OnboardingTableTable> {
+  $$OnboardingTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get answers => $composableBuilder(
+    column: $table.answers,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get uploaded => $composableBuilder(
+    column: $table.uploaded,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$OnboardingTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $OnboardingTableTable> {
+  $$OnboardingTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get answers =>
+      $composableBuilder(column: $table.answers, builder: (column) => column);
+
+  GeneratedColumn<bool> get uploaded =>
+      $composableBuilder(column: $table.uploaded, builder: (column) => column);
+}
+
+class $$OnboardingTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $OnboardingTableTable,
+          OnboardingRecord,
+          $$OnboardingTableTableFilterComposer,
+          $$OnboardingTableTableOrderingComposer,
+          $$OnboardingTableTableAnnotationComposer,
+          $$OnboardingTableTableCreateCompanionBuilder,
+          $$OnboardingTableTableUpdateCompanionBuilder,
+          (
+            OnboardingRecord,
+            BaseReferences<
+              _$AppDatabase,
+              $OnboardingTableTable,
+              OnboardingRecord
+            >,
+          ),
+          OnboardingRecord,
+          PrefetchHooks Function()
+        > {
+  $$OnboardingTableTableTableManager(
+    _$AppDatabase db,
+    $OnboardingTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$OnboardingTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$OnboardingTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$OnboardingTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> answers = const Value.absent(),
+                Value<bool> uploaded = const Value.absent(),
+              }) => OnboardingTableCompanion(
+                id: id,
+                answers: answers,
+                uploaded: uploaded,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> answers = const Value.absent(),
+                Value<bool> uploaded = const Value.absent(),
+              }) => OnboardingTableCompanion.insert(
+                id: id,
+                answers: answers,
+                uploaded: uploaded,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$OnboardingTableTable, OnboardingRecord>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $OnboardingTableTable,
+                    OnboardingRecord
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$OnboardingTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $OnboardingTableTable,
+      OnboardingRecord,
+      $$OnboardingTableTableFilterComposer,
+      $$OnboardingTableTableOrderingComposer,
+      $$OnboardingTableTableAnnotationComposer,
+      $$OnboardingTableTableCreateCompanionBuilder,
+      $$OnboardingTableTableUpdateCompanionBuilder,
+      (
+        OnboardingRecord,
+        BaseReferences<_$AppDatabase, $OnboardingTableTable, OnboardingRecord>,
+      ),
+      OnboardingRecord,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -5885,4 +6309,6 @@ class $AppDatabaseManager {
       $$GoalTopicsTableTableTableManager(_db, _db.goalTopicsTable);
   $$GeneralWhysTableTableTableManager get generalWhysTable =>
       $$GeneralWhysTableTableTableManager(_db, _db.generalWhysTable);
+  $$OnboardingTableTableTableManager get onboardingTable =>
+      $$OnboardingTableTableTableManager(_db, _db.onboardingTable);
 }

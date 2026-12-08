@@ -1,3 +1,6 @@
+import 'package:eala/features/onboarding/domain/entities/onboarding_answers.dart';
+import 'package:eala/features/onboarding/domain/repositories/onboarding_repository.dart';
+import 'package:eala/features/onboarding/domain/usecases/onboarding_usecases.dart';
 import 'package:dartz/dartz.dart';
 import 'package:eala/features/create_alarm/domain/usecases/set_alarm_enabled_usecase.dart';
 import 'package:eala/features/alarm/domain/repositories/alarm_scheduler.dart';
@@ -759,6 +762,7 @@ Future<void> registerFakeAlarmDependencies(
         alarmScheduler ?? FakeAlarmScheduler(),
       ),
       UploadPendingAlarmsUseCase(repository, remote),
+      UploadPendingOnboardingUseCase(FakeOnboardingRepository()),
     ),
   );
   instance.registerFactory<MyAlarmsBloc>(() {
@@ -828,6 +832,7 @@ Future<void> registerFakeAlarmDependencies(
       RefreshVoicesUseCase(voices),
       GetSoundTypesUseCase(sound),
       CreateReasonUseCase(reasons),
+      UpdateReasonUseCase(reasons),
     );
   });
   instance.registerFactory<SamplePlayer>(
@@ -980,5 +985,37 @@ class FakeAlarmAudioRepository implements AlarmAudioRepository {
   Future<Either<Failure, Unit>> refreshAudio() async {
     refreshes++;
     return const Right(unit);
+  }
+}
+
+/// The device's onboarding record in memory: [finished] once finished, [uploaded]
+/// when the server has it ([failUpload] keeps it from the server).
+class FakeOnboardingRepository implements OnboardingRepository {
+  OnboardingAnswers? finished;
+  bool uploaded = false;
+  bool failUpload = false;
+  bool allowNotifications = true;
+  int notificationAsks = 0;
+
+  @override
+  Future<Either<Failure, bool>> isDone() async => Right(finished != null);
+
+  @override
+  Future<Either<Failure, bool>> finish(OnboardingAnswers answers) async {
+    finished = answers;
+    uploaded = !failUpload;
+    return Right(uploaded);
+  }
+
+  @override
+  Future<Either<Failure, bool>> uploadPending() async {
+    if (finished != null && !failUpload) uploaded = true;
+    return Right(finished == null || uploaded);
+  }
+
+  @override
+  Future<Either<Failure, bool>> requestNotifications() async {
+    notificationAsks++;
+    return Right(allowNotifications);
   }
 }

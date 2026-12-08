@@ -22,6 +22,10 @@ class SplashGate extends StatefulWidget {
   @visibleForTesting
   static bool shown = false;
 
+  /// No splash this run: the app was opened through the onboarding (its first
+  /// screen already introduced it), not by a cold start onto the home screen.
+  static void skipThisRun() => shown = true;
+
   @override
   State<SplashGate> createState() => _SplashGateState();
 }

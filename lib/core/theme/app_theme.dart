@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../gen/fonts.gen.dart';
 import 'app_color.dart';
 import 'dimension.dart';
 
@@ -173,4 +174,66 @@ abstract final class AppTheme {
       ),
     ),
   );
+}
+
+/// The onboarding's typeface: Inter, one variable font. Its shell sets Inter on every
+/// text role, so shared widgets inside it use Inter too; a screen takes a role from
+/// `appTheme(context).textTheme`, `copyWith`s its size and weight, then adds `.inter`
+/// for the optical-size axis (display shapes on big titles). The weight axis follows
+/// `fontWeight` by itself.
+extension InterText on TextStyle {
+  TextStyle get inter => copyWith(
+    fontFamily: FontFamily.inter,
+    leadingDistribution: TextLeadingDistribution.even,
+    fontVariations: [
+      FontVariation.opticalSize((fontSize ?? 14).clamp(14, 32).toDouble()),
+    ],
+  );
+
+  /// Every role of a text theme in Inter (the onboarding's shell).
+  static TextTheme theme(TextTheme base) =>
+      base.apply(fontFamily: FontFamily.inter);
+}
+
+/// Apple's SF tracking by point size (the system font's own letter spacing).
+const Map<int, double> _appleTracking = {
+  6: 0.24, 7: 0.23, 8: 0.21, 9: 0.17, 10: 0.12, 11: 0.06, 12: 0, //
+  13: -0.08, 14: -0.15, 15: -0.234, 16: -0.31, 17: -0.43, 18: -0.44,
+  19: -0.45, 20: -0.45, 21: -0.36, 22: -0.26, 23: -0.1, 24: 0.07,
+  25: 0.15, 26: 0.22, 27: 0.29, 28: 0.38, 29: 0.4, 30: 0.4, 31: 0.39,
+  32: 0.41, 33: 0.4, 34: 0.4, 35: 0.38, 36: 0.37, 37: 0.36, 38: 0.37,
+  39: 0.38, 40: 0.37, 41: 0.36, 42: 0.37, 43: 0.38, 44: 0.37, 45: 0.35,
+  46: 0.36, 47: 0.37, 48: 0.35, 49: 0.33, 50: 0.34, 51: 0.35, 52: 0.33,
+  53: 0.31, 54: 0.32, 56: 0.3, 58: 0.28, 60: 0.26, 62: 0.24, 64: 0.22,
+  66: 0.19, 68: 0.17, 70: 0.14, 72: 0.14, 76: 0.07, 80: 0,
+};
+
+/// iOS's own system text, for the onboarding's demo of the phone's lock screen and
+/// alarm: SF Text below 20 pt and SF Display from 20, with Apple's tracking for the
+/// size added to the style's own letter spacing.
+extension SystemText on TextStyle {
+  TextStyle get system {
+    final size = fontSize ?? 14;
+    return copyWith(
+      fontFamily: size >= 20 ? 'CupertinoSystemDisplay' : 'CupertinoSystemText',
+      letterSpacing: _tracking(size) + (letterSpacing ?? 0),
+      leadingDistribution: TextLeadingDistribution.even,
+    );
+  }
+
+  static double _tracking(double size) {
+    if (size >= 80) return 0;
+    if (size <= 6) return _appleTracking[6]!;
+    final keys = _appleTracking.keys.toList();
+    for (var i = 1; i < keys.length; i++) {
+      final hi = keys[i];
+      if (size <= hi) {
+        final lo = keys[i - 1];
+        final t = (size - lo) / (hi - lo);
+        return _appleTracking[lo]! +
+            (_appleTracking[hi]! - _appleTracking[lo]!) * t;
+      }
+    }
+    return 0;
+  }
 }

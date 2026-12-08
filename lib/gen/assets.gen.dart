@@ -22,6 +22,16 @@ class $AssetsAudioGen {
   List<String> get values => [demoAlarmMessage];
 }
 
+class $AssetsBrandGen {
+  const $AssetsBrandGen();
+
+  /// File path: assets/brand/app-icon.png
+  AssetGenImage get appIcon => const AssetGenImage('assets/brand/app-icon.png');
+
+  /// List of all assets
+  List<AssetGenImage> get values => [appIcon];
+}
+
 class $AssetsIconsGen {
   const $AssetsIconsGen();
 
@@ -48,6 +58,9 @@ class $AssetsIconsGen {
 
   /// File path: assets/icons/info.svg
   SvgGenImage get info => const SvgGenImage('assets/icons/info.svg');
+
+  /// Directory path: assets/icons/onboarding
+  $AssetsIconsOnboardingGen get onboarding => const $AssetsIconsOnboardingGen();
 
   /// Directory path: assets/icons/page
   $AssetsIconsPageGen get page => const $AssetsIconsPageGen();
@@ -137,6 +150,78 @@ class $AssetsIconsEditorGen {
 
   /// List of all assets
   List<SvgGenImage> get values => [ambient, bellRing];
+}
+
+class $AssetsIconsOnboardingGen {
+  const $AssetsIconsOnboardingGen();
+
+  /// File path: assets/icons/onboarding/alarm_clock.svg
+  SvgGenImage get alarmClock =>
+      const SvgGenImage('assets/icons/onboarding/alarm_clock.svg');
+
+  /// File path: assets/icons/onboarding/alarm_clock_hands.svg
+  SvgGenImage get alarmClockHands =>
+      const SvgGenImage('assets/icons/onboarding/alarm_clock_hands.svg');
+
+  /// File path: assets/icons/onboarding/bolt.svg
+  SvgGenImage get bolt => const SvgGenImage('assets/icons/onboarding/bolt.svg');
+
+  /// File path: assets/icons/onboarding/book.svg
+  SvgGenImage get book => const SvgGenImage('assets/icons/onboarding/book.svg');
+
+  /// File path: assets/icons/onboarding/chart.svg
+  SvgGenImage get chart =>
+      const SvgGenImage('assets/icons/onboarding/chart.svg');
+
+  /// File path: assets/icons/onboarding/chat.svg
+  SvgGenImage get chat => const SvgGenImage('assets/icons/onboarding/chat.svg');
+
+  /// File path: assets/icons/onboarding/cloud.svg
+  SvgGenImage get cloud =>
+      const SvgGenImage('assets/icons/onboarding/cloud.svg');
+
+  /// File path: assets/icons/onboarding/lock.svg
+  SvgGenImage get lock => const SvgGenImage('assets/icons/onboarding/lock.svg');
+
+  /// File path: assets/icons/onboarding/moon.svg
+  SvgGenImage get moon => const SvgGenImage('assets/icons/onboarding/moon.svg');
+
+  /// File path: assets/icons/onboarding/none.svg
+  SvgGenImage get none => const SvgGenImage('assets/icons/onboarding/none.svg');
+
+  /// File path: assets/icons/onboarding/slash.svg
+  SvgGenImage get slash =>
+      const SvgGenImage('assets/icons/onboarding/slash.svg');
+
+  /// File path: assets/icons/onboarding/snooze.svg
+  SvgGenImage get snooze =>
+      const SvgGenImage('assets/icons/onboarding/snooze.svg');
+
+  /// File path: assets/icons/onboarding/sunrise.svg
+  SvgGenImage get sunrise =>
+      const SvgGenImage('assets/icons/onboarding/sunrise.svg');
+
+  /// File path: assets/icons/onboarding/voice_bars.svg
+  SvgGenImage get voiceBars =>
+      const SvgGenImage('assets/icons/onboarding/voice_bars.svg');
+
+  /// List of all assets
+  List<SvgGenImage> get values => [
+    alarmClock,
+    alarmClockHands,
+    bolt,
+    book,
+    chart,
+    chat,
+    cloud,
+    lock,
+    moon,
+    none,
+    slash,
+    snooze,
+    sunrise,
+    voiceBars,
+  ];
 }
 
 class $AssetsIconsPageGen {
@@ -262,8 +347,79 @@ class Assets {
   const Assets._();
 
   static const $AssetsAudioGen audio = $AssetsAudioGen();
+  static const $AssetsBrandGen brand = $AssetsBrandGen();
   static const $AssetsIconsGen icons = $AssetsIconsGen();
   static const $AssetsTranscriptsGen transcripts = $AssetsTranscriptsGen();
+}
+
+class AssetGenImage {
+  const AssetGenImage(this._assetName, {this.size, this.flavors = const {}});
+
+  final String _assetName;
+
+  final Size? size;
+  final Set<String> flavors;
+
+  Image image({
+    Key? key,
+    AssetBundle? bundle,
+    ImageFrameBuilder? frameBuilder,
+    ImageErrorWidgetBuilder? errorBuilder,
+    String? semanticLabel,
+    bool excludeFromSemantics = false,
+    double? scale,
+    double? width,
+    double? height,
+    Color? color,
+    Animation<double>? opacity,
+    BlendMode? colorBlendMode,
+    BoxFit? fit,
+    AlignmentGeometry alignment = Alignment.center,
+    ImageRepeat repeat = ImageRepeat.noRepeat,
+    Rect? centerSlice,
+    bool matchTextDirection = false,
+    bool gaplessPlayback = true,
+    bool isAntiAlias = false,
+    String? package,
+    FilterQuality filterQuality = FilterQuality.medium,
+    int? cacheWidth,
+    int? cacheHeight,
+  }) {
+    return Image.asset(
+      _assetName,
+      key: key,
+      bundle: bundle,
+      frameBuilder: frameBuilder,
+      errorBuilder: errorBuilder,
+      semanticLabel: semanticLabel,
+      excludeFromSemantics: excludeFromSemantics,
+      scale: scale,
+      width: width,
+      height: height,
+      color: color,
+      opacity: opacity,
+      colorBlendMode: colorBlendMode,
+      fit: fit,
+      alignment: alignment,
+      repeat: repeat,
+      centerSlice: centerSlice,
+      matchTextDirection: matchTextDirection,
+      gaplessPlayback: gaplessPlayback,
+      isAntiAlias: isAntiAlias,
+      package: package,
+      filterQuality: filterQuality,
+      cacheWidth: cacheWidth,
+      cacheHeight: cacheHeight,
+    );
+  }
+
+  ImageProvider provider({AssetBundle? bundle, String? package}) {
+    return AssetImage(_assetName, bundle: bundle, package: package);
+  }
+
+  String get path => _assetName;
+
+  String get keyName => _assetName;
 }
 
 class SvgGenImage {

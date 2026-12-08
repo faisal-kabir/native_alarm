@@ -26,12 +26,14 @@ class NotificationService {
   bool _started = false;
 
   /// Starts everything. Never throws: a notification problem must not stop the app.
-  Future<void> initialize() async {
+  /// [askPermission] false (the onboarding is still to come; it asks on its own step,
+  /// [requestPermission]) leaves the system's question for later.
+  Future<void> initialize({bool askPermission = true}) async {
     if (_started) return;
     _started = true;
     try {
       await presenter.initialize();
-      await messaging.requestPermission();
+      if (askPermission) await messaging.requestPermission();
       // iOS: we draw foreground messages ourselves, so the system must not also.
       await messaging.setForegroundNotificationPresentationOptions();
 
@@ -47,6 +49,26 @@ class NotificationService {
     } catch (e, stack) {
       debugPrint('NotificationService.initialize failed: $e\n$stack');
     }
+  }
+
+  /// Asks the system to allow notifications (iOS shows its question once); true when
+  /// allowed. A token that arrives with the permission is stored by [initialize]'s
+  /// listener.
+  Future<bool> requestPermission() async {
+    final settings = await messaging.requestPermission();
+    final allowed =
+        settings.authorizationStatus == AuthorizationStatus.authorized ||
+        settings.authorizationStatus == AuthorizationStatus.provisional;
+    // The token can take seconds (or never come, without APNs): fetch it
+    // aside, so the answer is the system's and comes at once.
+    if (allowed) {
+      unawaited(
+        _loadToken().catchError(
+          (Object e) => debugPrint('FCM token not loaded: $e'),
+        ),
+      );
+    }
+    return allowed;
   }
 
   Future<void> _loadToken() async {

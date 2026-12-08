@@ -18,7 +18,7 @@ import '../bloc/settings_bloc.dart';
 import '../bloc/settings_event.dart';
 import '../bloc/settings_state.dart';
 import '../widgets/account_notices.dart';
-import '../widgets/horizon.dart';
+import '../../../../core/widgets/horizon.dart';
 import '../widgets/profile_card.dart';
 import '../widgets/sign_in_sheet.dart';
 import '../../../../core/widgets/list_group.dart';

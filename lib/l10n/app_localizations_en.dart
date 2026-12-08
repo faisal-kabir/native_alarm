@@ -983,4 +983,550 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get day_letters => 'S,M,T,W,T,F,S';
+
+  @override
+  String get onboarding_hook_title => 'Why do you get up in the *morning?*';
+
+  @override
+  String get onboarding_hook_sub => 'Your alarm has never asked. We will.';
+
+  @override
+  String get onboarding_get_started => 'Get started';
+
+  @override
+  String get onboarding_have_account => 'I already have an account';
+
+  @override
+  String get onboarding_sign_in_kicker => 'Welcome back';
+
+  @override
+  String get onboarding_sign_in_title => 'Pick up where you *left off.*';
+
+  @override
+  String get onboarding_sign_in_sub =>
+      'Your goals, voices and alarms are waiting. They didn\'t snooze.';
+
+  @override
+  String get onboarding_sign_in_new => 'New here? Start from the top';
+
+  @override
+  String get onboarding_mirror_kicker => 'Be honest';
+
+  @override
+  String get onboarding_mirror_title => 'How do your mornings usually go?';
+
+  @override
+  String get onboarding_mirror_snooze => 'Snooze. Snooze. Snooze.';
+
+  @override
+  String get onboarding_mirror_racing => 'My mind starts racing';
+
+  @override
+  String get onboarding_mirror_phone => 'I reach for my phone first';
+
+  @override
+  String get onboarding_mirror_drive => 'Fine, but I want more drive';
+
+  @override
+  String get onboarding_snooze_kicker => 'This is the alarm you already have.';
+
+  @override
+  String get onboarding_snooze_hint_1 => 'Tap Snooze. You know you want to.';
+
+  @override
+  String get onboarding_snooze_hint_2 => 'Again? Sure.';
+
+  @override
+  String get onboarding_snooze_hint_3 => 'One more. Classic.';
+
+  @override
+  String get onboarding_snooze_slide_hint => 'Okay, enough. Slide to stop.';
+
+  @override
+  String get onboarding_snooze_slide => 'slide to stop';
+
+  @override
+  String get onboarding_snooze_alarm => 'Alarm';
+
+  @override
+  String get onboarding_snooze_result_kicker => 'Three taps later';
+
+  @override
+  String get onboarding_snooze_result_title => 'Gone. Before *breakfast.*';
+
+  @override
+  String get onboarding_snooze_replay => 'Replay';
+
+  @override
+  String get onboarding_year_kicker => 'Now do that every day';
+
+  @override
+  String get onboarding_year_title => 'You lose *a week* a year.';
+
+  @override
+  String get onboarding_year_hours_label => 'in bed, not sleeping';
+
+  @override
+  String get onboarding_year_days_label => 'gone, every year';
+
+  @override
+  String get onboarding_year_dot => 'Each dot is one day';
+
+  @override
+  String get onboarding_year_lost => 'Snoozed away';
+
+  @override
+  String get onboarding_year_grid => '365 days, 7 lost to snoozing';
+
+  @override
+  String get onboarding_year_source =>
+      '27 min × 365 days, at iPhone\'s 9-minute snooze.';
+
+  @override
+  String get onboarding_normal_kicker => 'If that stung a little';
+
+  @override
+  String get onboarding_normal_title => 'You\'re not lazy. You\'re *normal.*';
+
+  @override
+  String get onboarding_normal_label => 'of alarm mornings\nstart with snooze';
+
+  @override
+  String get onboarding_normal_grid => '56 of 100 mornings snoozed';
+
+  @override
+  String get onboarding_normal_source =>
+      'Robbins et al., Scientific Reports. 21,222 people.';
+
+  @override
+  String get onboarding_normal_sub =>
+      'It\'s not willpower. It\'s what wakes you.';
+
+  @override
+  String get onboarding_why_kicker => 'Same time. Different reason.';
+
+  @override
+  String get onboarding_why_title => 'Your alarm says when. Eala says *why.*';
+
+  @override
+  String get onboarding_why_your_alarm => 'Your alarm';
+
+  @override
+  String get onboarding_why_eala => 'Eala';
+
+  @override
+  String get onboarding_why_goals =>
+      'Be the dad I never had.|Run my first marathon.|Launch before I’m 30.|Make my mom proud.|Pass the bar this time.|Get strong for my kids.|Write the book. Finally.';
+
+  @override
+  String get onboarding_why_source => 'Yours will say yours.';
+
+  @override
+  String get onboarding_why_build => 'Build mine';
+
+  @override
+  String get onboarding_kicker_building => 'Building your alarm';
+
+  @override
+  String get onboarding_name_title => 'What should Eala *call you?*';
+
+  @override
+  String get onboarding_name_hint => 'Your first name';
+
+  @override
+  String get onboarding_name_skip => 'Skip. I\'m a person of mystery';
+
+  @override
+  String get onboarding_soundtrack_title => 'What plays *behind it?*';
+
+  @override
+  String get onboarding_soundtrack_none => 'None';
+
+  @override
+  String get onboarding_soundtrack_none_note =>
+      'Just the voice, nothing behind it';
+
+  @override
+  String get onboarding_when_kicker => 'Last question, promise';
+
+  @override
+  String get onboarding_when_title => 'When should Eala *wake you?*';
+
+  @override
+  String get onboarding_when_source =>
+      'Scroll each wheel, just like your iPhone clock.';
+
+  @override
+  String get onboarding_when_button => 'Write my first message';
+
+  @override
+  String get onboarding_writing_title => 'Writing your *first message*';
+
+  @override
+  String get onboarding_writing_sub =>
+      'Actually reading what you wrote. Unlike most group chats.';
+
+  @override
+  String onboarding_writing_noted(String topic) {
+    return '$topic, noted';
+  }
+
+  @override
+  String onboarding_writing_kept(String words) {
+    return '\"$words\", kept';
+  }
+
+  @override
+  String onboarding_writing_voice(String voice) {
+    return 'Recording in $voice\'s voice';
+  }
+
+  @override
+  String get onboarding_writing_promise_label =>
+      'While you wait, one small promise';
+
+  @override
+  String get onboarding_writing_promise => '\"When Eala talks, I get up.\"';
+
+  @override
+  String get onboarding_writing_hold => 'Hold to promise';
+
+  @override
+  String get onboarding_writing_promised => 'Promised.';
+
+  @override
+  String get onboarding_writing_source =>
+      'Hold for 2 seconds. Saying it makes it real.';
+
+  @override
+  String onboarding_hear_date(String day, String time) {
+    return 'Your first message · $day, $time';
+  }
+
+  @override
+  String get onboarding_hear_play => 'Play';
+
+  @override
+  String get onboarding_hear_pause => 'Pause';
+
+  @override
+  String get onboarding_hear_again => 'Play again';
+
+  @override
+  String get onboarding_hear_rest => 'The rest is waiting for your alarm.';
+
+  @override
+  String get onboarding_hear_button => 'Make it my alarm';
+
+  @override
+  String get onboarding_alarm_kicker => 'One quick yes';
+
+  @override
+  String get onboarding_alarm_title => 'Your iPhone has *trust issues.*';
+
+  @override
+  String get onboarding_alarm_sub =>
+      'Allow alarms so Eala rings through Silent and Focus.';
+
+  @override
+  String get onboarding_alarm_silent => 'Silent mode';
+
+  @override
+  String onboarding_alarm_yours(String time) {
+    return 'Your $time alarm';
+  }
+
+  @override
+  String get onboarding_alarm_rings => 'Still rings';
+
+  @override
+  String get onboarding_alarm_cant => 'Can\'t ring';
+
+  @override
+  String get onboarding_alarm_denied =>
+      'Eala can\'t ring without this. You can turn it on anytime in Settings.';
+
+  @override
+  String get onboarding_alarm_failed => 'We couldn\'t set your alarm.';
+
+  @override
+  String get onboarding_notify_kicker => 'No surprise charges';
+
+  @override
+  String get onboarding_notify_title =>
+      'We\'ll warn you *before* we charge you.';
+
+  @override
+  String get onboarding_notify_sub =>
+      'A radical idea for a subscription app, apparently.';
+
+  @override
+  String get onboarding_notify_day => 'Day 2';
+
+  @override
+  String get onboarding_notify_text =>
+      'Trial ends tomorrow. Keep it, or cancel in two taps.';
+
+  @override
+  String get onboarding_notify_button => 'Turn on notifications';
+
+  @override
+  String onboarding_paywall_title(String time) {
+    return 'Your $time alarm is *ready.* Keep it?';
+  }
+
+  @override
+  String get onboarding_paywall_f1 => 'A new message every time';
+
+  @override
+  String get onboarding_paywall_f1_note =>
+      'Written for your goal. Never repeated.';
+
+  @override
+  String onboarding_paywall_f2(int voices, int tones) {
+    return '$voices voices, $tones tones';
+  }
+
+  @override
+  String get onboarding_paywall_f2_note => 'Gentle friend or tough coach.';
+
+  @override
+  String get onboarding_paywall_f3 => 'Rings through Silent and Focus';
+
+  @override
+  String get onboarding_paywall_f3_note => 'Even with the app closed.';
+
+  @override
+  String get onboarding_paywall_f4 => 'Up to 3 alarms';
+
+  @override
+  String get onboarding_paywall_f4_note => 'Different times on different days.';
+
+  @override
+  String get onboarding_paywall_f5 => 'Missed it? It waits';
+
+  @override
+  String get onboarding_paywall_f5_note => 'Your message is kept for 24 hours.';
+
+  @override
+  String get onboarding_paywall_f6 => 'Your journey, kept';
+
+  @override
+  String get onboarding_paywall_f6_note =>
+      'Every win and setback, in one place.';
+
+  @override
+  String get onboarding_paywall_monthly => 'Monthly';
+
+  @override
+  String get onboarding_paywall_monthly_price => '\$9.99/mo';
+
+  @override
+  String get onboarding_paywall_annual => 'Annual';
+
+  @override
+  String get onboarding_paywall_annual_price => '\$1.54/week';
+
+  @override
+  String get onboarding_paywall_free_days => '3 days free';
+
+  @override
+  String get onboarding_paywall_start_trial => 'Start my 3 free days';
+
+  @override
+  String get onboarding_paywall_subscribe_monthly =>
+      'Subscribe for \$9.99/month';
+
+  @override
+  String get onboarding_paywall_note_annual =>
+      '3 days free, then \$79.99 a year';
+
+  @override
+  String get onboarding_paywall_note_monthly =>
+      'Billed monthly. Cancel anytime in Settings.';
+
+  @override
+  String get onboarding_offer_kicker => 'Before you go';
+
+  @override
+  String get onboarding_offer_title => 'Fine. Here\'s the *honest discount.*';
+
+  @override
+  String get onboarding_offer_was => '\$79.99/year';
+
+  @override
+  String get onboarding_offer_now => '\$47.99';
+
+  @override
+  String get onboarding_offer_per =>
+      'per year · \$0.92 a week · price never goes up';
+
+  @override
+  String get onboarding_offer_button => 'Start 3 free days at \$47.99';
+
+  @override
+  String get onboarding_offer_no => 'No thanks';
+
+  @override
+  String get onboarding_offer_note => 'Then \$47.99/year. Cancel anytime.';
+
+  @override
+  String get onboarding_done_kicker => 'You\'re in';
+
+  @override
+  String onboarding_done_title(String time) {
+    return 'See you at *$time*.';
+  }
+
+  @override
+  String get onboarding_done_sub => 'Now go to sleep. Seriously.';
+
+  @override
+  String get onboarding_done_keep => 'Keep your alarm safe on every phone';
+
+  @override
+  String get onboarding_finish_failed =>
+      'Something went wrong. Please try again.';
+
+  @override
+  String get onboarding_save_failed =>
+      'Couldn\'t save your goal. Check your connection.';
+
+  @override
+  String get onboarding_sign_in_apple => 'Continue with Apple';
+
+  @override
+  String get onboarding_sign_in_google => 'Continue with Google';
+
+  @override
+  String get onboarding_sign_in_or => 'or';
+
+  @override
+  String get onboarding_sign_in_email => 'Email';
+
+  @override
+  String get onboarding_sign_in_email_hint => 'you@example.com';
+
+  @override
+  String get onboarding_sign_in_email_button => 'Email me a sign-in link';
+
+  @override
+  String get onboarding_snooze_button => 'Snooze';
+
+  @override
+  String onboarding_snooze_lost(int minutes) {
+    return '$minutes minutes';
+  }
+
+  @override
+  String get onboarding_snooze_min_unit => ' min';
+
+  @override
+  String get onboarding_year_hours_unit => ' h';
+
+  @override
+  String get onboarding_year_days_unit => ' days';
+
+  @override
+  String get onboarding_why_beeps => 'just beeps';
+
+  @override
+  String get onboarding_why_speaks => 'speaks *your why*';
+
+  @override
+  String get onboarding_why_card =>
+      'An Eala alarm at 6:30 AM, every day, for a goal';
+
+  @override
+  String get onboarding_why_am => 'AM';
+
+  @override
+  String get onboarding_goal_title => 'What\'s your goal *about?*';
+
+  @override
+  String get onboarding_goal_sub =>
+      'Pick one. Overachievers can add more later.';
+
+  @override
+  String get onboarding_name_label => 'First name';
+
+  @override
+  String get onboarding_voice_title => 'Who\'s waking you *up?*';
+
+  @override
+  String get onboarding_words_title => 'What exactly do you *want?*';
+
+  @override
+  String get onboarding_words_sub => 'Say it in a sentence or two.';
+
+  @override
+  String get onboarding_words_label => 'Your goal';
+
+  @override
+  String get onboarding_reason_kicker => 'The important one';
+
+  @override
+  String get onboarding_reason_title => 'Why does it *matter* to you?';
+
+  @override
+  String get onboarding_reason_sub =>
+      'Eala says this when you want five more minutes.';
+
+  @override
+  String get onboarding_reason_label => 'Your reason';
+
+  @override
+  String get onboarding_write_hint => 'Type it, or tap the mic';
+
+  @override
+  String get onboarding_write_starters => 'Or start from one of these';
+
+  @override
+  String get onboarding_alarm_card =>
+      'Even with Silent mode on, your alarm still rings';
+
+  @override
+  String get onboarding_notify_app => 'Eala';
+
+  @override
+  String onboarding_done_title_named(String time, String name) {
+    return 'See you at *$time*, $name.';
+  }
+
+  @override
+  String get onboarding_writing_progress => 'Progress';
+
+  @override
+  String get onboarding_today => 'Today';
+
+  @override
+  String get onboarding_hear_tweak => 'Tweak it';
+
+  @override
+  String get onboarding_paywall_f7 => '100 messages a month';
+
+  @override
+  String get onboarding_paywall_f7_note => 'More than you\'ll need.';
+
+  @override
+  String get onboarding_paywall_restore => 'Restore';
+
+  @override
+  String onboarding_preview_stop(String name) {
+    return 'Stop $name';
+  }
+
+  @override
+  String onboarding_preview_hear(String name) {
+    return 'Hear $name';
+  }
+
+  @override
+  String get onboarding_write_mic => 'Say it out loud';
+
+  @override
+  String get onboarding_hear_position => 'Message position';
+
+  @override
+  String get onboarding_slide_to_stop => 'Slide to stop';
 }

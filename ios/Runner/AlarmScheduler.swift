@@ -669,17 +669,32 @@ final class AlarmScheduler {
             .setNotificationCategories([category])
     }
 
-    /// Requests notification authorization (alert + sound + badge).
+    /// Asks for the alarm permission: AlarmKit on iOS 26+ (once; it is what rings the
+    /// alarms, notifications are not asked here), notification authorization (alert +
+    /// sound + badge) below iOS 26.
     func requestPermission(completion: @escaping (Bool) -> Void) {
-        UNUserNotificationCenter.current().requestAuthorization(
-            options: [.alert, .sound, .badge]
-        ) { granted, _ in
-            completion(granted)
+        #if canImport(AlarmKit)
+        if #available(iOS 26.0, *) {
+            Task {
+                if AlarmManager.shared.authorizationState == .notDetermined {
+                    _ = try? await AlarmManager.shared.requestAuthorization()
+                }
+                completion(AlarmManager.shared.authorizationState == .authorized)
+            }
+            return
         }
+        #endif
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in completion(granted) }
     }
 
-    /// Checks current notification authorization status.
+    /// Whether alarms may ring: AlarmKit's answer on iOS 26+, the notifications' below.
     func hasPermission(completion: @escaping (Bool) -> Void) {
+        #if canImport(AlarmKit)
+        if #available(iOS 26.0, *) {
+            completion(AlarmManager.shared.authorizationState == .authorized)
+            return
+        }
+        #endif
         UNUserNotificationCenter.current().getNotificationSettings { settings in
             let authorized = (settings.authorizationStatus == .authorized ||
                               settings.authorizationStatus == .provisional)

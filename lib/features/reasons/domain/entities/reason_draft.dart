@@ -36,6 +36,10 @@ class ReasonDraft extends Equatable {
   final int voiceId;
   final int lengthSeconds;
 
+  /// What gets in the way of getting up (e.g. "snooze"); null = not asked. Written
+  /// only when set, so editing a goal never clears it.
+  final String? obstacle;
+
   const ReasonDraft({
     this.topic = '',
     this.focus = GoalFocus.general,
@@ -45,6 +49,7 @@ class ReasonDraft extends Equatable {
     required this.soundTypeId,
     required this.voiceId,
     required this.lengthSeconds,
+    this.obstacle,
   });
 
   ReasonDraft copyWith({
@@ -56,6 +61,7 @@ class ReasonDraft extends Equatable {
     int? soundTypeId,
     int? voiceId,
     int? lengthSeconds,
+    String? obstacle,
   }) => ReasonDraft(
     topic: topic ?? this.topic,
     focus: focus ?? this.focus,
@@ -65,6 +71,7 @@ class ReasonDraft extends Equatable {
     soundTypeId: soundTypeId ?? this.soundTypeId,
     voiceId: voiceId ?? this.voiceId,
     lengthSeconds: lengthSeconds ?? this.lengthSeconds,
+    obstacle: obstacle ?? this.obstacle,
   );
 
   @override
@@ -77,5 +84,6 @@ class ReasonDraft extends Equatable {
     soundTypeId,
     voiceId,
     lengthSeconds,
+    obstacle,
   ];
 }

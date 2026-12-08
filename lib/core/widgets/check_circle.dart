@@ -9,13 +9,18 @@ import 'sliding_border.dart';
 
 /// The round "chosen" mark of a choice card: an empty ring, or filled orange with a
 /// black check that springs in (a small overshoot) when [on] turns true. It goes at
-/// once when [on] turns false. With reduced motion the check just appears.
+/// once when [on] turns false. With reduced motion the check just appears. [color],
+/// [checkColor] and [ringColor] restyle it (the onboarding's rows: a black disc with a
+/// white check on a white row).
 class CheckCircle extends StatefulWidget {
   const CheckCircle({
     super.key,
     required this.on,
     this.size = 28,
     this.iconSize = 15,
+    this.color = AppColor.primary,
+    this.checkColor = AppColor.onPrimary,
+    this.ringColor = AppColor.selectRing,
   });
 
   final bool on;
@@ -23,6 +28,11 @@ class CheckCircle extends StatefulWidget {
   /// Circle and check sizes before scaling (`.r` is applied here).
   final double size;
   final double iconSize;
+
+  /// The disc when [on], the check on it, and the empty ring when not.
+  final Color color;
+  final Color checkColor;
+  final Color ringColor;
 
   @override
   State<CheckCircle> createState() => _CheckCircleState();
@@ -68,11 +78,9 @@ class _CheckCircleState extends State<CheckCircle>
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: on ? AppColor.primary : AppColor.primary.withValues(alpha: 0),
+        color: on ? widget.color : widget.color.withValues(alpha: 0),
         border: Border.all(
-          color: on
-              ? AppColor.selectRing.withValues(alpha: 0)
-              : AppColor.selectRing,
+          color: on ? widget.ringColor.withValues(alpha: 0) : widget.ringColor,
           width: 1.5.r,
         ),
       ),
@@ -86,7 +94,7 @@ class _CheckCircleState extends State<CheckCircle>
               child: AppSvgIcon(
                 Assets.icons.check,
                 size: widget.iconSize.r,
-                color: AppColor.onPrimary,
+                color: widget.checkColor,
               ),
             )
           : null,

@@ -126,7 +126,13 @@ class LengthSelectedEvent extends CreateReasonEvent {
   List<Object?> get props => [seconds];
 }
 
-/// "Create Goal" on the last step: save the goal.
+/// "Create Goal" on the last step: save the goal. [obstacle]: what gets in the way of
+/// getting up, when the flow asked it (the onboarding's "Snooze. Snooze. Snooze.").
 class CreateReasonSubmittedEvent extends CreateReasonEvent {
-  const CreateReasonSubmittedEvent();
+  const CreateReasonSubmittedEvent({this.obstacle});
+
+  final String? obstacle;
+
+  @override
+  List<Object?> get props => [obstacle];
 }

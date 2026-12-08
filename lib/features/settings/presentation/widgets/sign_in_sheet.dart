@@ -2,10 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../core/constants/app_constant.dart';
 import '../../../../core/theme/app_color.dart';
 import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/app_svg_icon.dart';
+import '../../../../core/widgets/pill_button.dart';
 import '../../../../gen/assets.gen.dart';
 import '../../../../main.dart';
 import '../../../auth/domain/entities/auth_provider.dart';
@@ -56,103 +56,31 @@ class SignInButtons extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (defaultTargetPlatform != TargetPlatform.android) ...[
-              AuthButton(
+              PillButton(
                 label: strings.account_sign_in_apple,
-                background: AppColor.white,
-                foreground: AppColor.onPrimary,
-                icon: AppSvgIcon(
+                enabled: true,
+                light: true,
+                leading: AppSvgIcon(
                   Assets.icons.auth.apple,
                   size: 19.r,
                   color: AppColor.onPrimary,
                 ),
-                onTap: () => onChosen(AuthProvider.apple),
+                onPressed: () => onChosen(AuthProvider.apple),
               ),
               SizedBox(height: 10.h),
             ],
-            AuthButton(
+            PillButton(
               label: strings.account_sign_in_google,
-              background: AppColor.surfaceSecondary,
-              foreground: AppColor.textColor,
-              icon: Assets.icons.auth.google.svg(
+              enabled: true,
+              quiet: true,
+              leading: Assets.icons.auth.google.svg(
                 width: 18.r,
                 height: 18.r,
                 excludeFromSemantics: true,
               ),
-              onTap: () => onChosen(AuthProvider.google),
+              onPressed: () => onChosen(AuthProvider.google),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// A provider's button, drawn the way the provider draws it (Apple's cream-white with a
-/// dark mark, Google's with its own four-colour G), never in the app's orange: a button
-/// that looks like ours is not trusted as theirs. A 58-tall pill.
-class AuthButton extends StatefulWidget {
-  const AuthButton({
-    super.key,
-    required this.label,
-    required this.background,
-    required this.foreground,
-    required this.icon,
-    required this.onTap,
-  });
-
-  final String label;
-  final Color background;
-  final Color foreground;
-  final Widget icon;
-  final VoidCallback onTap;
-
-  @override
-  State<AuthButton> createState() => _AuthButtonState();
-}
-
-class _AuthButtonState extends State<AuthButton> {
-  bool _down = false;
-
-  void _set(bool value) {
-    if (_down != value) setState(() => _down = value);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: widget.label,
-      excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: (_) => _set(true),
-        onTapUp: (_) => _set(false),
-        onTapCancel: () => _set(false),
-        onTap: widget.onTap,
-        child: AnimatedScale(
-          scale: _down ? 0.98 : 1,
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOut,
-          child: Container(
-            height: 58.h,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: widget.background,
-              borderRadius: BorderRadius.circular(AppConstant.pillRadius),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                widget.icon,
-                SizedBox(width: 8.w),
-                Text(
-                  widget.label,
-                  style: appTheme(context).textTheme.titleMedium!
-                      .copyWith(color: widget.foreground),
-                ),
-              ],
-            ),
-          ),
         ),
       ),
     );

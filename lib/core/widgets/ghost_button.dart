@@ -6,12 +6,18 @@ import '../theme/app_color.dart';
 import '../theme/dimension.dart';
 
 /// The quiet text-only action under a [PillButton] ("Save for later", "Cancel"): 44 tall,
-/// full width, grey medium text, no fill.
+/// full width, medium text in [color] (grey; white in the onboarding), no fill.
 class GhostButton extends StatelessWidget {
-  const GhostButton({super.key, required this.label, required this.onPressed});
+  const GhostButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.color = AppColor.textSecondary,
+  });
 
   final String label;
   final VoidCallback onPressed;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +37,7 @@ class GhostButton extends StatelessWidget {
               fontSize: 15.5.spMin,
               fontWeight: Dimension.textMedium,
               letterSpacing: 0,
-              color: AppColor.textSecondary,
+              color: color,
             ),
           ),
         ),

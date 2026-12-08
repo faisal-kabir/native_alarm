@@ -1,21 +1,27 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../gen/assets.gen.dart';
 import '../theme/app_color.dart';
+import '../theme/app_motion.dart';
 import 'app_svg_icon.dart';
 
-/// The round 36 play / stop button for audio previews (voices today, any sample
-/// later). Outlined with a play triangle when idle; filled orange with a black icon
-/// when [filled] (its row is chosen) or [playing]. While [playing], four [PlayBars]
-/// dance inside it (a stop square with reduced motion).
-class PlayButton extends StatelessWidget {
+/// The round 36 play / pause button for audio previews (voices, sounds). A white ▶
+/// on a soft grey disc when idle; orange with a black glyph when [filled] (its row
+/// is chosen) or [playing]. Playing, it shows ⏸ with a faint halo and, given
+/// [progress], a lighter wedge sweeping clockwise from 12 o'clock as the clip runs.
+/// It shrinks to 92 % while pressed.
+class PlayButton extends StatefulWidget {
   const PlayButton({
     super.key,
     required this.label,
     required this.filled,
     required this.playing,
     required this.onTap,
+    this.progress,
   });
 
   /// Screen reader label ("Hear Astra" / "Stop Astra").
@@ -24,127 +30,116 @@ class PlayButton extends StatelessWidget {
   final bool playing;
   final VoidCallback onTap;
 
+  /// 0-1 through the clip while [playing].
+  final ValueListenable<double>? progress;
+
+  @override
+  State<PlayButton> createState() => _PlayButtonState();
+}
+
+class _PlayButtonState extends State<PlayButton> {
+  bool _held = false;
+
+  void _hold(bool held) {
+    if (held != _held) setState(() => _held = held);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final on = filled || playing;
-    final fg = on ? AppColor.onPrimary : AppColor.textSecondary;
-    final Widget content;
-    if (playing && !MediaQuery.disableAnimationsOf(context)) {
-      content = PlayBars(color: fg);
-    } else if (playing) {
-      content = AppSvgIcon(Assets.icons.voice.stop, size: 12.r, color: fg);
-    } else {
-      // The triangle's optical centre is a touch left of its box.
-      content = Transform.translate(
-        offset: Offset(-1.r, 0),
-        child: AppSvgIcon(Assets.icons.voice.play, size: 15.r, color: fg),
-      );
-    }
+    final lit = widget.filled || widget.playing;
+    final ink = lit ? AppColor.onPrimary : AppColor.white;
+    final progress = widget.progress;
     return Semantics(
       button: true,
-      label: label,
+      label: widget.label,
       excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 250),
-          width: 36.r,
-          height: 36.r,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: on
-                ? AppColor.primary
-                : AppColor.primary.withValues(alpha: 0),
-            border: Border.all(
-              color: on ? AppColor.transparent : AppColor.playIdleBorder,
+      onTap: widget.onTap,
+      child: Listener(
+        onPointerDown: (_) => _hold(true),
+        onPointerUp: (_) => _hold(false),
+        onPointerCancel: (_) => _hold(false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          child: AnimatedScale(
+            scale: _held ? 0.92 : 1,
+            duration: AppMotion.resolve(
+              context,
+              const Duration(milliseconds: 200),
+            ),
+            curve: AppMotion.cssEase,
+            child: AnimatedContainer(
+              duration: AppMotion.resolve(
+                context,
+                const Duration(milliseconds: 250),
+              ),
+              curve: AppMotion.cssEase,
+              width: 36.r,
+              height: 36.r,
+              decoration: BoxDecoration(
+                color: lit ? AppColor.primary : AppColor.progressTrack,
+                shape: BoxShape.circle,
+                boxShadow: widget.playing
+                    ? [BoxShadow(color: AppColor.appIconRim, spreadRadius: 5.r)]
+                    : null,
+              ),
+              child: ClipOval(
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (widget.playing && progress != null)
+                      RepaintBoundary(
+                        child: CustomPaint(painter: _SweepPainter(progress)),
+                      ),
+                    Center(
+                      child: Padding(
+                        // The ▶'s optical centre sits a touch right.
+                        padding: EdgeInsets.only(
+                          left: widget.playing ? 0 : 1.r,
+                        ),
+                        child: AppSvgIcon(
+                          widget.playing
+                              ? Assets.icons.voice.pause
+                              : Assets.icons.voice.play,
+                          size: 12.r,
+                          color: ink,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
-          child: content,
         ),
       ),
     );
   }
 }
 
-/// "Now playing": four bars in a 14-tall box dancing 4 → 13 → 6 → 11 → 4 over
-/// 0.9 s, each 0.12 s after the one before. Painted (no widget rebuilds) on its own
-/// layer, and only while it is on screen.
-class PlayBars extends StatefulWidget {
-  const PlayBars({super.key, required this.color});
+/// The played part of the clip: a wedge from 12 o'clock, clockwise. Repaints
+/// from [progress] alone, never rebuilding the button.
+class _SweepPainter extends CustomPainter {
+  _SweepPainter(this.progress) : super(repaint: progress);
 
-  final Color color;
-
-  @override
-  State<PlayBars> createState() => _PlayBarsState();
-}
-
-class _PlayBarsState extends State<PlayBars>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 900),
-  )..repeat();
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return ExcludeSemantics(
-      child: RepaintBoundary(
-        child: CustomPaint(
-          size: Size(17.5.r, 14.r), // 4 bars of 2.5 with 2.5 between them
-          painter: _BarsPainter(_c, widget.color),
-        ),
-      ),
-    );
-  }
-}
-
-class _BarsPainter extends CustomPainter {
-  _BarsPainter(this.t, this.color) : super(repaint: t);
-
-  final Animation<double> t;
-  final Color color;
-
-  static final _height = TweenSequence<double>([
-    for (final (a, b) in const [
-      (4.0, 13.0),
-      (13.0, 6.0),
-      (6.0, 11.0),
-      (11.0, 4.0),
-    ])
-      TweenSequenceItem(
-        tween: Tween<double>(
-          begin: a,
-          end: b,
-        ).chain(CurveTween(curve: Curves.easeInOut)),
-        weight: 1,
-      ),
-  ]);
+  final ValueListenable<double> progress;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final unit = size.height / 14;
-    final w = 2.5 * unit;
-    final paint = Paint()..color = color;
-    for (var i = 0; i < 4; i++) {
-      final h = _height.transform((t.value - i * 0.12 / 0.9) % 1) * unit;
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(i * 2 * w, (size.height - h) / 2, w, h),
-          Radius.circular(2 * unit),
-        ),
-        paint,
-      );
-    }
+    final p = progress.value.clamp(0.0, 1.0);
+    if (p <= 0) return;
+    canvas.drawArc(
+      Rect.fromCircle(
+        center: size.center(Offset.zero),
+        radius: size.longestSide,
+      ),
+      -math.pi / 2,
+      p * 2 * math.pi,
+      true,
+      Paint()..color = AppColor.playSweep,
+    );
   }
 
   @override
-  bool shouldRepaint(_BarsPainter old) => old.color != color;
+  bool shouldRepaint(_SweepPainter old) => old.progress != progress;
 }

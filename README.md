@@ -89,7 +89,8 @@ lib/
 │   ├── router/                    ← go_router (app_router.dart, route_names.dart)
 │   ├── platform/                  ← native MethodChannel clients (alarm)
 │   ├── database/                  ← drift AppDatabase + DatabaseModule
-│   ├── theme/                     ← AppColor, AppTheme, Dimension
+│   ├── theme/                     ← AppColor, AppTheme (+ .inter / .system), AppMotion, Dimension, cssShadow
+│   ├── utils/                     ← small pure helpers (keyframes, text, names)
 │   ├── constants/                 ← AppConstant
 │   └── widgets/                   ← common reusable widgets
 │
@@ -123,6 +124,8 @@ lib/
 ```
 
 Adding a new feature (e.g. Profile, Chat) means adding a new folder under `features/` without touching other features.
+
+A feature has **no `core/`, `theme/`, `ui/` or `services/` folder of its own**: colours, text styles, motion, helpers and reusable widgets go in `lib/core/`. Inside `presentation/widgets/`, sub-folders group a big feature's widgets (the onboarding: `steps/` = one file per screen, `ring/` = one demo part).
 
 ### 2.3 Responsibilities of Each Piece
 
@@ -295,6 +298,10 @@ Create a centralized class named `AppColor` to manage all application colors.
 This will ensure consistent color usage and make future theme changes easier.
 
 `AppColor` lives in `lib/core/theme/app_color.dart` and is grouped by role (brand, surfaces, text, tab bar). The brand accent is `AppColor.primary` (gold/orange) with `AppColor.onPrimary` for content on it. Name new colours by their role, not by their value.
+
+- **One colour class for the whole app.** A feature never keeps its own colour/theme class (no `EalaColors`-style kit inside a feature); a design's colour goes into `AppColor` and every screen reads it from there. When a design's colour is only a hair off an existing token (the prototype's `#FE9230` accent vs `AppColor.primary`), use the existing token.
+- The prototype's newer flat look (alarm cards, the onboarding) uses `cardDeep` + a 1 pt `cardEdge` and the solid greys `textGrey` / `textGreyDim`; the onboarding's own parts (blooms, glows, the demo phone, the offer sheet) have their own group at the end of the class.
+- Do not keep a token nothing uses; delete it.
 
 ## 7. Navigation & Routing
 
@@ -598,6 +605,13 @@ appTheme().textTheme.bodyLarge!.copyWith(
 
 When a design needs a new text role, add it to the theme first and read it with `appTheme(context).textTheme.<role>!.copyWith(...)`.
 
+- **Inter (`.inter`)**: the onboarding's typeface (`assets/fonts/Inter-Variable.ttf`, `FontFamily.inter`). Its shell sets Inter on every role (`InterText.theme(...)`), and a screen writes `appTheme(context).textTheme.bodyMedium!.copyWith(fontSize: 17.spMin, fontWeight: Dimension.textSemiBold).inter`; `.inter` adds the optical-size axis for the size. Never a raw `TextStyle(fontFamily: ...)`.
+- **System text (`.system`)**: iOS's own SF Text / SF Display with Apple's tracking for the size, for things that imitate the phone itself (the onboarding's lock screen and ringing alarm).
+- A `Text` with its own `style:` inside a `DefaultTextStyle`/`AnimatedDefaultTextStyle` does **not** inherit that colour (a theme role already has one): pass `color:` again, or the text paints in the role's colour (white on a white card).
+- **Motion tokens** live in `lib/core/theme/app_motion.dart` (`AppMotion`): the design's curves (`cssEase`, `easeOut`, the framer eases and spring), the press feedback (`press`, `pressCurve`, `pressScale` 0.965), `colorChange`, `fade`. Wrap durations in `AppMotion.resolve(context, d)`, which gives `Duration.zero` under reduce motion. No raw curves or press durations in widgets.
+- **Shadows** from a CSS design use `cssShadow(...)` / `cssTextShadow(...)` (`lib/core/theme/css_shadow.dart`), which converts CSS blur to Flutter's `blurRadius` exactly.
+- **Keyframes**: a framer-motion keyframe track is `keyframes(t, values, times:, curve:)` (`lib/core/utils/keyframes.dart`).
+
 ## 12. Asset Management
 
 All application assets must be stored inside the centralized `assets` directory.
@@ -632,6 +646,8 @@ All generated asset references must be available through:
 lib/gen/assets.gen.dart
 ```
 
+`assets.gen.dart` is made by the `fluttergen` command only (build_runner does not write it). Never delete it to regenerate it; run `fluttergen` again. The same command writes `lib/gen/fonts.gen.dart` (`FontFamily.inter`) from the `fonts:` in `pubspec.yaml`; use it instead of a font name string.
+
 ### Asset Usage
 
 Use the generated `Assets` class instead of manually specifying asset paths.
@@ -665,9 +681,8 @@ Every asset ships inside the app, so unused ones only make it bigger.
 
 ### App icon (Android + iOS)
 
-- **`assets/logo.png` is the app logo** (white "e" alarm clock with orange bells, made for a dark background). Keep it: it is the source of the launcher icon. It is not listed in pubspec `flutter: assets`, so it is **not** bundled inside the app (no size cost).
-- `assets/launcher/icon.png` (1024², logo at ~62 % on black, used for iOS and old Android) and `assets/launcher/icon_foreground.png` (1024², clear, logo inside the 66/108 safe circle of Android adaptive icons) are made from the logo; they are not bundled either.
-- Generated with **`flutter_launcher_icons`** (dev dependency, config in `pubspec.yaml` under `flutter_launcher_icons:`): iOS with alpha removed on black (App Store rule), Android `ic_launcher` plus an adaptive icon (black background + foreground). After changing the logo, remake the two launcher sources the same way, then run `dart run flutter_launcher_icons`.
+- **`assets/brand/app-icon.png` is the app icon** (white swan on an orange rounded square, 500²). It is the single source of the launcher icons for both platforms, and it is also bundled (listed in pubspec) because the app draws it too.
+- Generated with **`flutter_launcher_icons`** (dev dependency, config in `pubspec.yaml` under `flutter_launcher_icons:`): iOS with alpha removed on orange (App Store rule), Android legacy `ic_launcher` PNGs only (no adaptive icon: the rounded square is the design). After changing the icon, run `dart run flutter_launcher_icons`.
 - **Check after every run:** the tool rewrites `ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES` to `= AppIcon` in `ios/Runner.xcodeproj/project.pbxproj` (a tool bug). Put it back to `YES` (or `git checkout` that file if nothing else changed in it).
 
 ### Release builds (smallest app)
@@ -685,6 +700,9 @@ Icons are organised exactly like the design export (`flutter-export/assets/icons
 | `assets/icons/` | `Assets.icons.info` | generic icons |
 | `assets/icons/tab/` | `Assets.icons.tab.alarm` / `.alarmOn` | tab bar icons: outline + solid `_on` for the selected tab |
 | `assets/icons/page/` | `Assets.icons.page.plus` | icons used by page-level widgets (plus, chevron, alarm badges) |
+| `assets/icons/onboarding/` | `Assets.icons.onboarding.sunrise` | icons only the onboarding draws (its demo phone, the paywall's perks, the "None" soundtrack) |
+
+**Never draw an icon as an SVG string or a `CustomPainter` path in code.** Every icon is a file here, read through `Assets.icons...` and shown with `AppSvgIcon` (a sized, tinted `SvgPicture`). Only real painting stays in code (waveforms, blooms, rings).
 
 Copy only the icons a screen needs from the export; do not import the whole set.
 
@@ -719,16 +737,17 @@ Common widgets live in `lib/core/widgets/`:
 | `SectionHeader` | List heading: bold title + optional trailing control |
 | `AddCard` | The one way to add on every list: `first: true` = big empty-state card (gold plus, title, subtitle); `first: false` = quiet 58-tall row with a plus tile and `label`. `AddCard.row(label, color)` = just the row (a picker's "New Goal"; `color: AppColor.surfaceSecondary` inside a sheet) |
 | `SlidingBorderScope` / `SlidingBorderTarget` / `SelectionMotion` | **The one selection-border animation of the app**: one orange border springs from the old selected row to the new one, across headings/groups too. Wrap the list once, mark each row with a target. Every choice list uses it (directly for grouped lists like voices, through `AnimatedSelectList` for flat ones); never write another border animation |
-| `AnimatedSelectList` / `SelectItem` / `SelectRow` | The single-choice card list. **Every choice list (area, tone, ...) uses it**, so they all move the same way: the shared `SlidingBorderScope` border, the icon pops, the subtitle turns orange, the check springs in, new rows rise in. Icon = server SVG (`SelectItem.iconUrl`, via `CachedSvgIcon`) or the title's first letter. `SelectItem.iconFile` = the same icon already downloaded by the app (used first, offline). `markBuilder` replaces the end check (e.g. a `PlayButton`; `SizedBox.shrink()` for nothing); `footer` adds a last row ("New Goal") |
+| `AnimatedSelectList` / `SelectItem` / `SelectRow` | The single-choice card list. **Every choice list (area, tone, ...) uses it**, so they all move the same way: the shared `SlidingBorderScope` border, the icon pops, the subtitle turns orange, the check springs in, new rows rise in. Icon = server SVG (`SelectItem.iconUrl`, via `CachedSvgIcon`) or the title's first letter. `SelectItem.iconFile` = the same icon already downloaded by the app (used first, offline). `SelectItem.iconAsset` = a bundled SVG (`Assets.icons...`) for the app's own choices (the onboarding's mornings, never server content). When the icon is a **picture** (`iconIsPicture`: the path ends in .jpg/.png/.webp, e.g. a sound track's cover) it fills the tile, from `iconFile` or the network (`mediaUrl`). `markBuilder` replaces the end check (e.g. a `PlayButton`; `SizedBox.shrink()` for nothing); `footer` adds a last row ("New Goal") |
 | `SelectListSkeleton` / `Shimmer` | Loading skeleton (shimmer) shaped like `AnimatedSelectList` rows; `Shimmer` paints any placeholder shapes with the sweeping highlight (no package) |
 | `CachedSvgIcon` | Server SVG (`path`) painted in one colour, kept on the device by `flutter_cache_manager`, so it shows offline; falls back to the widget you pass. Adds the base URL itself. Files already found this run are remembered (paths only), so an icon shown again paints at once without a lookup or a blank frame. `file:` = a copy the app downloaded itself (alarm sounds): painted from there, no network |
-| `StepTopBar` | Top bar of a multi-step flow: back button + animated progress line (0..1) |
+| `StepTopBar` / `RoundBackButton` | Top bar of a multi-step flow: back button + animated progress line (0..1); `progress: null` = back button only, no line. `RoundBackButton` = the raised grey back disc on its own (a sheet's or the paywall's corner) |
+| `Horizon` | The warm glow at the bottom of a page (Settings, the onboarding); painted once, no animation |
 | `BackChevron` | **The one back arrow**: the forward chevron (`Assets.icons.page.chevron`) turned round, any size and colour. Every top bar's back control uses it (`StepTopBar`, a reason's "‹ Reasons", the message page); never rotate the chevron yourself |
 | `HighlightedTitle` | Step heading; words in `*stars*` are drawn in the brand colour; rises in (`animate: false` when the page runs its own entrance; `textAlign`) |
-| `PillButton` | The bottom "Continue" pill (58 tall, orange when enabled; `quiet` = dark grey with white text, e.g. "Skip for now") |
+| `PillButton` | **The one bottom pill** of the app (56 tall, shrinks to 96.5 % while pressed; orange when enabled, grey with dim text when not, the colour change animated). `quiet` = dark grey with white text ("Skip for now"), `light` = white with black text ("Continue with Apple"), `danger` = quiet with red text ("Delete Alarm"), `leading` = a mark before the words (a sign-in logo), `disabledColor` = the grey inside a sheet |
 | `RiseIn` / `RiseTransition` | **The one entrance motion of the app**: fade + lift (`dy`), optional `blur` (exists only while moving), `delay`, `duration`; `RiseIn.curve` is the app's settle curve. `RiseTransition` is the same motion driven by an animation the page owns (one window of a page timeline, e.g. the ready screen). Never write another fade-and-lift |
 | `SpringIn` | Pops a child in once on a spring (60 % → 100 % + fade, optional `delay`); for things that appear in place (the name field's check/pencil chip, the ready seal). Fade/scale transitions only, no rebuild per frame |
-| `GhostButton` | The quiet text-only action under a `PillButton` ("Save for later", later "Cancel") |
+| `GhostButton` | The quiet text-only action under a `PillButton` ("Save for later", "Tweak it", "No thanks"); `color` for a brighter one |
 | `showAppSheet` / `AppSheet` / `AppSheetScope` | **The app's one bottom sheet** (spring in/out, drag down to close, scrim, grabber, title + optional `subtitle` + close chip, scrolling body, footer button; without a footer the body keeps clear of the home indicator). Close from inside with `AppSheetScope.of(context).close(result)`. Never use another kind of sheet |
 | `showChoiceSheet` | A sheet to choose one `SelectItem` (the app's `AnimatedSelectList` inside); "Keep …" until a change, then "Use …" |
 | `showTextSheet` | A sheet to write / speak one line (`DictationTextField`) with suggestions; "No Changes" / "Use This" / "Remove" |
@@ -736,8 +755,10 @@ Common widgets live in `lib/core/widgets/`:
 | `ListGroup` / `ListGroupRow` | A rounded card of rows split by hairlines (Settings, a reason's screen): icon (or `leading`), label, value (`highlight` = orange), trailing / chevron; `tint` colours an action row ("Connect an alarm"), `iconColor` the icon alone (a reason's alarm: orange clock, white time), `danger` a red one ("Delete Goal"). `ListGroup(color, radius)`: inside a sheet use `AppColor.surfaceSecondary`, radius 14. `ListGroupSwitchRow` = a row ending in the iOS switch (Settings' notifications, an alarm's "Enabled") |
 | `AppSwitch` | The app's on / off switch (iOS style, green when on); `ListGroupSwitchRow` and the alarm cards use it |
 | `HintedScrollView` | A form page's scrolling body with the "more below" chevron (fades in while there is more to scroll): a reason's screen, the alarm editor |
-| `PlayButton` / `PlayBars` | Round play/stop button for audio previews; while playing, the dancing bars animation (painted, own layer) |
-| `CheckCircle` | The round "chosen" mark of a choice card (ring, or orange with a check that springs in); used by `SelectRow` and the length boxes |
+| `PlayButton` / `PlayBars` | Round play/pause button for audio previews (voices, sounds): white ▶ on grey, orange when its row is chosen (`filled`) or playing; `progress` (0-1) sweeps a lighter wedge round it while the clip runs. `PlayBars` = the dancing bars animation (painted, own layer) |
+| `CheckCircle` | The round "chosen" mark of a choice card (ring, or orange with a check that springs in); used by `SelectRow`, the length boxes and the onboarding's rows. `size`/`iconSize` are scaled inside; `color`, `checkColor`, `ringColor` restyle it (a black disc with a white check on a white row) |
+| `SegmentedControl` | **The one segmented control** (Create Alarm's "Ring again", the onboarding's tone): grey track, white thumb that springs to the chosen option, a long label shrinks to fit instead of clipping, light haptic on change |
+| `Pressable` | A tap target with the design's CSS `:active` feedback (scale and/or background on finger-down, in the same frame); cards and rows that are not a `PillButton` use it instead of their own `GestureDetector` + `AnimatedScale` |
 | `PlayingRing` | Breathing orange ring around a round avatar while its sound plays (controller runs only while active) |
 | `DictationTextField` | Big free-text field the user can type **or speak** into: mic in the corner, warming rule, counter (`showCounter`), optional `note` under the rule; a tap outside closes the keyboard (`onTapOutside`) - never wrap a page in a tap-to-unfocus `GestureDetector`, it steals the tap from the field so it can not focus; while listening it cross-fades into `DictationBar`; spoken words are appended (clipped at a whole word) |
 | `DictationBar` / `LiveMeter` / `DictationTranscript` | The listening panel: live transcript (newest word brightens, blinking caret), discard + live loudness meter + stop |
@@ -870,6 +891,8 @@ Package **`audioplayers`** (plays with the platform's own player, small). `Sampl
 - **Cache (drift, `AppDatabase.schemaVersion` 9):** one table `alarm_audios` keyed by (`kind` = server table, `id`). `icon_file` / `audio_file` hold only the file **names** in the app's `alarm_audio` folder (Application Support: the system never clears it), never full paths — the app's folder can move after an update.
 - **When:** `DashboardBloc` runs the refresh in the background right after the session is ready, i.e. **every time the app opens** (launch, and every return to the foreground: `DashboardPage` sends `EnsureSessionEvent` on resume). Two refreshes at once run only once.
 - **Refresh:** both tables are mirrored (added / updated / removed; an empty answer is ignored, offline keeps everything). Then each row's files: the file name is `<table>-<id>-<icon|audio>-<fingerprint of path + updated_at><.ext>`, so **a new path or a newer `updated_at` = a new file**: it is downloaded (`dart:io` `HttpClient`, written as `.part` and renamed when complete), recorded on the row, and the **old file is deleted** with every other file no row uses (removed rows, removed icons). Unchanged files are not downloaded again; a file missing from the device is. A download that fails keeps the row's previous file (still playable offline) and is tried again on the next open.
+- **`AlarmAudioList`** (`create_alarm/presentation/widgets/alarm_pickers.dart`): the one list of alarm sounds / sound tracks with ▶ previews (it owns its `SamplePlayer`). The editor's sound sheet and the onboarding's soundtrack screen both use it; `playAlsoChooses` makes ▶ pick the row too.
+- **`sound_type.sound_track_id`** (nullable FK to `sound_track`): each tone's own soundtrack, the default the onboarding offers for the chosen tone (`SoundType.soundTrackId`).
 - **On the server side:** RLS `select` for `authenticated` on both tables; files are server paths turned into URLs by `mediaUrl()`. **Replacing a file under the same path must also change `updated_at`** (or the app can not know): give both tables an `updated_at` trigger, or upload new files under new names.
 
 ### Purpose Suggestions of an Area (no cache)
@@ -953,11 +976,32 @@ Package **`audioplayers`** (plays with the platform's own player, small). `Sampl
 
 - **Domain:** `UserSettings` (`notifyBilling`, `notifyAlarms`, `notifyQuotes`; defaults true/true/false), `AppInfo` (name, version, build), `SettingsRepository`, and the use cases `GetSettingsUseCase`, `SaveSettingsUseCase`, `GetAppInfoUseCase`.
 - **Data:** drift table `SettingsTable` (one row, id 1; `AppDatabase.schemaVersion` is now 3 with a `from < 3` migration). `SettingsLocalDataSource` returns the defaults when nothing was saved. `AppInfoDataSource` reads the version through `package_info_plus` (the only package added for this screen; it shows "Eala 1.0.0 (1)").
-- **Presentation:** `SettingsBloc` (`LoadSettingsEvent`, `NotificationToggledEvent`; the switch moves at once, then saves, and reverts if saving fails), `SettingsPage`, and the widgets `ProfileCard`, `SettingsSwitchRow` (on the common `ListGroup` / `ListGroupRow`), `Horizon` (the warm glow at the bottom).
+- **Presentation:** `SettingsBloc` (`LoadSettingsEvent`, `NotificationToggledEvent`; the switch moves at once, then saves, and reverts if saving fails), `SettingsPage`, and the widgets `ProfileCard`, `SettingsSwitchRow` (on the common `ListGroup` / `ListGroupRow`), and the common `Horizon` (`lib/core/widgets/horizon.dart`, the warm glow at the bottom).
 - Switches are `CupertinoSwitch` (the native 51 x 31 iOS switch) coloured with `AppColor.toggleOn/toggleOff`.
 - Row text reuses the theme: `titleMedium` with a regular weight for labels, `bodyLarge` (with `height: 1.45`, `letterSpacing: 0`) for captions and the version line.
 - **Account** (`AccountBloc`, one lazy singleton shared by Settings and Profile, so a sign-in or a name saved on one shows on the other at once): the card shows the name and "Signed in with Apple / Google" or "Not signed in" and opens **Profile** (`ProfilePage`, `RouteNames.profilePath`): the first name with "Save", the Account row, and, signed out, the Apple / Google buttons (`SignInButtons`, the same pair the sign-in sheet shows; dimmed while a sign-in is on its way) with the note under them (`ListGroupNote`). Signing in on Profile leaves Profile open, showing the account. Settings' Account group: "Sign In" (the sheet) or "Sign Out" (after a question; by decision the device keeps its goals and alarms — they stay the account's on the server and the alarms keep ringing; signing back in brings them up to date). Failures are said once in a snackbar (`AccountNoticeListener`). The plan value is "Free" (`settings_plan_free`); the Premium badge and Credits row come with subscriptions. Rows without a destination yet (Help, FAQ, …) do nothing on tap.
 - Icons used here live in `assets/icons/settings/` (`Assets.icons.settings.*`), except the bulb, which a goal's Why row shares: `Assets.icons.bulb`.
+
+### Onboarding Feature (first open)
+
+`lib/features/onboarding/` shows once, on the first open of a new install, before the home screen; it collects the user's answers, makes their first Goal and first Alarm, and keeps every answer.
+
+- **Routes:** one go_router route per screen, `/onboarding/:step` (`RouteNames.onboardingPath`), inside a `ShellRoute` whose page is `OnboardingShell` (it provides `OnboardingBloc` and `CreateReasonBloc` to every screen). So each screen is pushed with `appPage` and the back gesture pops it. `OnboardingStep` lists the screens (`order` = the main path; `signIn` and `offer` are side screens), `next`, `path` and `progress` (null = no line). `main.dart` sets `showOnboarding` from `IsOnboardingDoneUseCase` and the router starts there; when it is finished the shell goes to the dashboard (`SplashGate.skipThisRun()`, no splash after it).
+- **Screens:** hook (Get started / I have an account → sign in with the app's Apple / Google pair: signed in, onboarding ends, the account brings its data), mirror, snooze demo, a year of snoozing, "you're normal", why-not-when, name, topic, purpose, matter (why), voice + tone, soundtrack (+ "None"), when, writing (saves the Goal with `obstacle` = the mirror answer; hold-to-promise), hear (a teaser with the soundtrack; "Tweak it" goes back and the next save **updates** the same goal: `CreateReasonBloc` keeps `createdReason` and calls `UpdateReasonUseCase`), alarm access (makes the Alarm once), notifications, paywall + exit offer (**design only**, no purchase; Restore and e-mail sign-in do nothing yet), done (sign in or skip). There is no separate tone step: the tone is the segmented control on the voice screen.
+- **The design is copied 1:1 from the `eala-app` prototype, written with the app's own building blocks** (no design kit inside the feature): colours from `AppColor`, text from `appTheme(context).textTheme...copyWith(...).inter`, motion from `AppMotion`, sizes with ScreenUtil (`REdgeInsets`, `.w/.h/.r`, `.spMin`), icons from `Assets.icons.onboarding...` / `Assets.icons...` through `AppSvgIcon`, and the shared widgets (`PillButton`, `GhostButton`, `StepTopBar`, `RoundBackButton`, `CheckCircle`, `PlayButton`, `SegmentedControl`, `TimeWheel`, `WeekdayPicker`, `AlarmCard`, `Pressable`). Where the design looked different, the shared widget was restyled for the whole app rather than copied.
+- **Folders:**
+  - `domain/entities/`: `OnboardingStep`, the answers, `PurposeText`, `RecordedMessage`.
+  - `presentation/pages/`: `onboarding_shell.dart` (provides the BLoCs, sets Inter) and `onboarding_step_page.dart`, which reads `OnboardingBloc` / `CreateReasonBloc` and builds each screen. The screens are **dumb**: every string, list and callback comes from there.
+  - `presentation/widgets/steps/`: one `*_screen.dart` per screen.
+  - `presentation/widgets/ring/`: the demo phone's ringing alarm (lock screen, Dynamic Island, slide to stop).
+  - `presentation/widgets/`: the pieces the screens share: `OnboardingScreen` / `OnboardingCta` / `OnboardingCard` and the step text (`StepKicker`, `StepTitle`, `StepSub`), `Bloom` (the soft background), `AnswerChip` / `ChipPyramid`, `PickRow`, `PreviewPlayer` (▶ previews of voices and soundtracks), `MessagePlayer` (the hear screen's teaser), waveforms, `Confetti`, `BlinkCaret`.
+  - **Strings:** all in `app_en.arb` (`onboarding_*`). A title's orange words are marked with `*…*` in the arb text and split with `marked(text)` (`onboarding_screen.dart`) into `StepTitle` parts (odd parts are orange). Day names come from `day_names` / `day_short`, countdowns from the `my_alarms_in_*` keys.
+  - **Server data:** topics, suggestions, voices, tones and soundtracks are the server's rows (no lists in the code). `PlayArt` shows a soundtrack's cover from the downloaded file (`iconFile`) or `mediaUrl(icon)`, and an SVG icon (e.g. "Business") through `CachedSvgIcon`. The tone's `SegmentedControl` shrinks a long server tone name to fit.
+- **Deep links for checking a screen:** each screen is its own route, so on the simulator `xcrun simctl openurl booted <google url scheme>://app/onboarding/<step>` (e.g. `paywall`, `offer`, `done`) opens one directly instead of walking the whole flow.
+- **Data:** drift table `onboarding` (one row: `answers` = JSON, `uploaded`), `AppDatabase.schemaVersion` **13**: the `from < 13` step creates it with a finished, uploaded row, so installs from before the onboarding never see it. Server table **`onboarding`** (one row per `user_id`, upsert; RLS: own row only) holds every answer as columns (`wake_minutes`, `week_days` like alarm rows, `sound_track_id` null = None, `reason_id`, `alarm_id`, `completed_at`). `finish` saves on the device first, then sends; an unsent row is sent by `DashboardBloc` on the next open (`UploadPendingOnboardingUseCase`).
+- **Goal and Alarm:** the Goal is the normal `ReasonDraft` (new column **`reason.obstacle`**, written only when set, so the regular Create Goal is unchanged). The Alarm is the normal `CreateAlarmUseCase` draft: the goal, the soundtrack, the first alarm sound, "ring again" on for someone who snoozes.
+- **Notifications:** `NotificationService.initialize(askPermission: false)` while onboarding is pending; the notifications screen asks through `requestPermission()`. Each step asks one thing: the alarm step asks only AlarmKit on iOS 26+ (native `requestPermission` / `hasPermission` answer with AlarmKit's state; below iOS 26 they use notifications), and the notifications screen asks only notifications, then goes on. `requestPermission()` does not wait for the FCM token (it is fetched aside).
+- **Layout notes:** `OnboardingShell` wraps the screens in a transparent `Scaffold` (`resizeToAvoidBottomInset: false`) so SnackBars have a host. A screen that must keep its Continue in reach (the goal screen) uses `OnboardingScreen(scrolls: false)` with its content in `Expanded(FadingList(...))` and the `PillButton` below; `FadingList.gap` sets the space between rows (0 when the children carry their own gaps).
 
 ### Splash (cold start)
 

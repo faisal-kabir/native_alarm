@@ -13,6 +13,7 @@ import '../../../../main.dart';
 import '../../domain/entities/alarm_draft.dart';
 import '../../domain/entities/alarm_schedule.dart';
 import 'time_wheel.dart';
+import 'weekday_picker.dart';
 
 /// The app's words for naming a set of days ([repeatLabel]).
 RepeatWords repeatWordsOf(AppLocalizations strings) => RepeatWords(
@@ -256,7 +257,7 @@ class _ScheduleCardsState extends State<ScheduleCards> {
           padding: multi
               ? REdgeInsets.fromLTRB(14, 8, 14, 14)
               : EdgeInsets.only(top: 14.h),
-          child: _Weekdays(
+          child: WeekdayPicker(
             days: card.days,
             taken: [for (final c in others) ...c.days],
             dayShort: words.dayShort,
@@ -651,162 +652,4 @@ class _AddTimeLink extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The seven days as circles of (width - 30) / 7, at most 46, spread to the edges.
-class _Weekdays extends StatelessWidget {
-  const _Weekdays({
-    required this.days,
-    required this.taken,
-    required this.dayShort,
-    required this.dayNames,
-    required this.awayLabel,
-    required this.onToggle,
-  });
-
-  final List<int> days;
-
-  /// Days another card rings (drawn dashed).
-  final List<int> taken;
-  final List<String> dayShort;
-  final List<String> dayNames;
-  final String Function(int day) awayLabel;
-  final ValueChanged<int> onToggle;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, c) {
-        final size = ((c.maxWidth - 30) / 7).clamp(0.0, 46.r);
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            for (var d = 0; d < 7; d++)
-              _Day(
-                size: size,
-                label: dayShort[d],
-                on: days.contains(d),
-                away: !days.contains(d) && taken.contains(d),
-                semanticsLabel: !days.contains(d) && taken.contains(d)
-                    ? awayLabel(d)
-                    : dayNames[d],
-                onTap: () => onToggle(d),
-              ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _Day extends StatefulWidget {
-  const _Day({
-    required this.size,
-    required this.label,
-    required this.on,
-    required this.away,
-    required this.semanticsLabel,
-    required this.onTap,
-  });
-
-  final double size;
-  final String label;
-  final bool on;
-  final bool away;
-  final String semanticsLabel;
-  final VoidCallback onTap;
-
-  @override
-  State<_Day> createState() => _DayState();
-}
-
-class _DayState extends State<_Day> {
-  bool _down = false;
-
-  void _press(bool down) => setState(() => _down = down);
-
-  @override
-  Widget build(BuildContext context) {
-    final on = widget.on;
-    final away = widget.away;
-    return Semantics(
-      button: true,
-      toggled: on,
-      label: widget.semanticsLabel,
-      excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: (_) => _press(true),
-        onTapUp: (_) => _press(false),
-        onTapCancel: () => _press(false),
-        onTap: widget.onTap,
-        child: AnimatedScale(
-          scale: _down ? 0.92 : 1,
-          duration: const Duration(milliseconds: 250),
-          curve: const Cubic(0.3, 1.4, 0.5, 1),
-          child: CustomPaint(
-            foregroundPainter: away ? const _DashedRing() : null,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              width: widget.size,
-              height: widget.size,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: on
-                    ? AppColor.primary
-                    : away
-                    ? AppColor.transparent
-                    : AppColor.controlFill,
-              ),
-              child: Text(
-                widget.label,
-                maxLines: 1,
-                softWrap: false,
-                overflow: TextOverflow.visible,
-                style: appTheme(context).textTheme.labelLarge!.copyWith(
-                  fontSize: 13.5.spMin,
-                  letterSpacing: -0.2,
-                  color: on
-                      ? AppColor.onPrimary
-                      : away
-                      ? AppColor.textTertiary
-                      : AppColor.white.withValues(alpha: 0.88),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A 1.5 dashed circle inside the day's box (a day another card rings).
-class _DashedRing extends CustomPainter {
-  const _DashedRing();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const w = 1.5;
-    final path = Path()
-      ..addOval(
-        Rect.fromCircle(
-          center: size.center(Offset.zero),
-          radius: (size.shortestSide - w) / 2,
-        ),
-      );
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = w
-      ..color = AppColor.textMuted;
-    for (final m in path.computeMetrics()) {
-      for (var d = 0.0; d < m.length; d += 7.5) {
-        canvas.drawPath(m.extractPath(d, (d + 4.5).clamp(0, m.length)), paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashedRing old) => false;
 }

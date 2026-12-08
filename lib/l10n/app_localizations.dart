@@ -77,8 +77,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -86,9 +85,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -1829,6 +1826,996 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'S,M,T,W,T,F,S'**
   String get day_letters;
+
+  /// No description provided for @onboarding_hook_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Why do you get up in the *morning?*'**
+  String get onboarding_hook_title;
+
+  /// No description provided for @onboarding_hook_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Your alarm has never asked. We will.'**
+  String get onboarding_hook_sub;
+
+  /// No description provided for @onboarding_get_started.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get onboarding_get_started;
+
+  /// No description provided for @onboarding_have_account.
+  ///
+  /// In en, this message translates to:
+  /// **'I already have an account'**
+  String get onboarding_have_account;
+
+  /// No description provided for @onboarding_sign_in_kicker.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get onboarding_sign_in_kicker;
+
+  /// No description provided for @onboarding_sign_in_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up where you *left off.*'**
+  String get onboarding_sign_in_title;
+
+  /// No description provided for @onboarding_sign_in_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Your goals, voices and alarms are waiting. They didn\'t snooze.'**
+  String get onboarding_sign_in_sub;
+
+  /// No description provided for @onboarding_sign_in_new.
+  ///
+  /// In en, this message translates to:
+  /// **'New here? Start from the top'**
+  String get onboarding_sign_in_new;
+
+  /// No description provided for @onboarding_mirror_kicker.
+  ///
+  /// In en, this message translates to:
+  /// **'Be honest'**
+  String get onboarding_mirror_kicker;
+
+  /// No description provided for @onboarding_mirror_title.
+  ///
+  /// In en, this message translates to:
+  /// **'How do your mornings usually go?'**
+  String get onboarding_mirror_title;
+
+  /// No description provided for @onboarding_mirror_snooze.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze. Snooze. Snooze.'**
+  String get onboarding_mirror_snooze;
+
+  /// No description provided for @onboarding_mirror_racing.
+  ///
+  /// In en, this message translates to:
+  /// **'My mind starts racing'**
+  String get onboarding_mirror_racing;
+
+  /// No description provided for @onboarding_mirror_phone.
+  ///
+  /// In en, this message translates to:
+  /// **'I reach for my phone first'**
+  String get onboarding_mirror_phone;
+
+  /// No description provided for @onboarding_mirror_drive.
+  ///
+  /// In en, this message translates to:
+  /// **'Fine, but I want more drive'**
+  String get onboarding_mirror_drive;
+
+  /// No description provided for @onboarding_snooze_kicker.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the alarm you already have.'**
+  String get onboarding_snooze_kicker;
+
+  /// No description provided for @onboarding_snooze_hint_1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Snooze. You know you want to.'**
+  String get onboarding_snooze_hint_1;
+
+  /// No description provided for @onboarding_snooze_hint_2.
+  ///
+  /// In en, this message translates to:
+  /// **'Again? Sure.'**
+  String get onboarding_snooze_hint_2;
+
+  /// No description provided for @onboarding_snooze_hint_3.
+  ///
+  /// In en, this message translates to:
+  /// **'One more. Classic.'**
+  String get onboarding_snooze_hint_3;
+
+  /// No description provided for @onboarding_snooze_slide_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Okay, enough. Slide to stop.'**
+  String get onboarding_snooze_slide_hint;
+
+  /// No description provided for @onboarding_snooze_slide.
+  ///
+  /// In en, this message translates to:
+  /// **'slide to stop'**
+  String get onboarding_snooze_slide;
+
+  /// No description provided for @onboarding_snooze_alarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm'**
+  String get onboarding_snooze_alarm;
+
+  /// No description provided for @onboarding_snooze_result_kicker.
+  ///
+  /// In en, this message translates to:
+  /// **'Three taps later'**
+  String get onboarding_snooze_result_kicker;
+
+  /// No description provided for @onboarding_snooze_result_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Gone. Before *breakfast.*'**
+  String get onboarding_snooze_result_title;
+
+  /// No description provided for @onboarding_snooze_replay.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay'**
+  String get onboarding_snooze_replay;
+
+  /// No description provided for @onboarding_year_kicker.
+  ///
+  /// In en, this message translates to:
+  /// **'Now do that every day'**
+  String get onboarding_year_kicker;
+
+  /// No description provided for @onboarding_year_title.
+  ///
+  /// In en, this message translates to:
+  /// **'You lose *a week* a year.'**
+  String get onboarding_year_title;
+
+  /// No description provided for @onboarding_year_hours_label.
+  ///
+  /// In en, this message translates to:
+  /// **'in bed, not sleeping'**
+  String get onboarding_year_hours_label;
+
+  /// No description provided for @onboarding_year_days_label.
+  ///
+  /// In en, this message translates to:
+  /// **'gone, every year'**
+  String get onboarding_year_days_label;
+
+  /// No description provided for @onboarding_year_dot.
+  ///
+  /// In en, this message translates to:
+  /// **'Each dot is one day'**
+  String get onboarding_year_dot;
+
+  /// No description provided for @onboarding_year_lost.
+  ///
+  /// In en, this message translates to:
+  /// **'Snoozed away'**
+  String get onboarding_year_lost;
+
+  /// No description provided for @onboarding_year_grid.
+  ///
+  /// In en, this message translates to:
+  /// **'365 days, 7 lost to snoozing'**
+  String get onboarding_year_grid;
+
+  /// No description provided for @onboarding_year_source.
+  ///
+  /// In en, this message translates to:
+  /// **'27 min × 365 days, at iPhone\'s 9-minute snooze.'**
+  String get onboarding_year_source;
+
+  /// No description provided for @onboarding_normal_kicker.
+  ///
+  /// In en, this message translates to:
+  /// **'If that stung a little'**
+  String get onboarding_normal_kicker;
+
+  /// No description provided for @onboarding_normal_title.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re not lazy. You\'re *normal.*'**
+  String get onboarding_normal_title;
+
+  /// Under the 56% figure.
+  ///
+  /// In en, this message translates to:
+  /// **'of alarm mornings\nstart with snooze'**
+  String get onboarding_normal_label;
+
+  /// No description provided for @onboarding_normal_grid.
+  ///
+  /// In en, this message translates to:
+  /// **'56 of 100 mornings snoozed'**
+  String get onboarding_normal_grid;
+
+  /// No description provided for @onboarding_normal_source.
+  ///
+  /// In en, this message translates to:
+  /// **'Robbins et al., Scientific Reports. 21,222 people.'**
+  String get onboarding_normal_source;
+
+  /// No description provided for @onboarding_normal_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s not willpower. It\'s what wakes you.'**
+  String get onboarding_normal_sub;
+
+  /// No description provided for @onboarding_why_kicker.
+  ///
+  /// In en, this message translates to:
+  /// **'Same time. Different reason.'**
+  String get onboarding_why_kicker;
+
+  /// No description provided for @onboarding_why_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your alarm says when. Eala says *why.*'**
+  String get onboarding_why_title;
+
+  /// No description provided for @onboarding_why_your_alarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Your alarm'**
+  String get onboarding_why_your_alarm;
+
+  /// No description provided for @onboarding_why_eala.
+  ///
+  /// In en, this message translates to:
+  /// **'Eala'**
+  String get onboarding_why_eala;
+
+  /// Seven example goals, separated by |; the Eala card types them in turn.
+  ///
+  /// In en, this message translates to:
+  /// **'Be the dad I never had.|Run my first marathon.|Launch before I’m 30.|Make my mom proud.|Pass the bar this time.|Get strong for my kids.|Write the book. Finally.'**
+  String get onboarding_why_goals;
+
+  /// No description provided for @onboarding_why_source.
+  ///
+  /// In en, this message translates to:
+  /// **'Yours will say yours.'**
+  String get onboarding_why_source;
+
+  /// No description provided for @onboarding_why_build.
+  ///
+  /// In en, this message translates to:
+  /// **'Build mine'**
+  String get onboarding_why_build;
+
+  /// No description provided for @onboarding_kicker_building.
+  ///
+  /// In en, this message translates to:
+  /// **'Building your alarm'**
+  String get onboarding_kicker_building;
+
+  /// No description provided for @onboarding_name_title.
+  ///
+  /// In en, this message translates to:
+  /// **'What should Eala *call you?*'**
+  String get onboarding_name_title;
+
+  /// No description provided for @onboarding_name_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first name'**
+  String get onboarding_name_hint;
+
+  /// No description provided for @onboarding_name_skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip. I\'m a person of mystery'**
+  String get onboarding_name_skip;
+
+  /// No description provided for @onboarding_soundtrack_title.
+  ///
+  /// In en, this message translates to:
+  /// **'What plays *behind it?*'**
+  String get onboarding_soundtrack_title;
+
+  /// No description provided for @onboarding_soundtrack_none.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get onboarding_soundtrack_none;
+
+  /// No description provided for @onboarding_soundtrack_none_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Just the voice, nothing behind it'**
+  String get onboarding_soundtrack_none_note;
+
+  /// No description provided for @onboarding_when_kicker.
+  ///
+  /// In en, this message translates to:
+  /// **'Last question, promise'**
+  String get onboarding_when_kicker;
+
+  /// No description provided for @onboarding_when_title.
+  ///
+  /// In en, this message translates to:
+  /// **'When should Eala *wake you?*'**
+  String get onboarding_when_title;
+
+  /// No description provided for @onboarding_when_source.
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll each wheel, just like your iPhone clock.'**
+  String get onboarding_when_source;
+
+  /// No description provided for @onboarding_when_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Write my first message'**
+  String get onboarding_when_button;
+
+  /// No description provided for @onboarding_writing_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing your *first message*'**
+  String get onboarding_writing_title;
+
+  /// No description provided for @onboarding_writing_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Actually reading what you wrote. Unlike most group chats.'**
+  String get onboarding_writing_sub;
+
+  /// No description provided for @onboarding_writing_noted.
+  ///
+  /// In en, this message translates to:
+  /// **'{topic}, noted'**
+  String onboarding_writing_noted(String topic);
+
+  /// No description provided for @onboarding_writing_kept.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{words}\", kept'**
+  String onboarding_writing_kept(String words);
+
+  /// No description provided for @onboarding_writing_voice.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording in {voice}\'s voice'**
+  String onboarding_writing_voice(String voice);
+
+  /// No description provided for @onboarding_writing_promise_label.
+  ///
+  /// In en, this message translates to:
+  /// **'While you wait, one small promise'**
+  String get onboarding_writing_promise_label;
+
+  /// No description provided for @onboarding_writing_promise.
+  ///
+  /// In en, this message translates to:
+  /// **'\"When Eala talks, I get up.\"'**
+  String get onboarding_writing_promise;
+
+  /// No description provided for @onboarding_writing_hold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to promise'**
+  String get onboarding_writing_hold;
+
+  /// No description provided for @onboarding_writing_promised.
+  ///
+  /// In en, this message translates to:
+  /// **'Promised.'**
+  String get onboarding_writing_promised;
+
+  /// No description provided for @onboarding_writing_source.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold for 2 seconds. Saying it makes it real.'**
+  String get onboarding_writing_source;
+
+  /// No description provided for @onboarding_hear_date.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first message · {day}, {time}'**
+  String onboarding_hear_date(String day, String time);
+
+  /// No description provided for @onboarding_hear_play.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get onboarding_hear_play;
+
+  /// No description provided for @onboarding_hear_pause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get onboarding_hear_pause;
+
+  /// No description provided for @onboarding_hear_again.
+  ///
+  /// In en, this message translates to:
+  /// **'Play again'**
+  String get onboarding_hear_again;
+
+  /// No description provided for @onboarding_hear_rest.
+  ///
+  /// In en, this message translates to:
+  /// **'The rest is waiting for your alarm.'**
+  String get onboarding_hear_rest;
+
+  /// No description provided for @onboarding_hear_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Make it my alarm'**
+  String get onboarding_hear_button;
+
+  /// No description provided for @onboarding_alarm_kicker.
+  ///
+  /// In en, this message translates to:
+  /// **'One quick yes'**
+  String get onboarding_alarm_kicker;
+
+  /// No description provided for @onboarding_alarm_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your iPhone has *trust issues.*'**
+  String get onboarding_alarm_title;
+
+  /// No description provided for @onboarding_alarm_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow alarms so Eala rings through Silent and Focus.'**
+  String get onboarding_alarm_sub;
+
+  /// No description provided for @onboarding_alarm_silent.
+  ///
+  /// In en, this message translates to:
+  /// **'Silent mode'**
+  String get onboarding_alarm_silent;
+
+  /// No description provided for @onboarding_alarm_yours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {time} alarm'**
+  String onboarding_alarm_yours(String time);
+
+  /// No description provided for @onboarding_alarm_rings.
+  ///
+  /// In en, this message translates to:
+  /// **'Still rings'**
+  String get onboarding_alarm_rings;
+
+  /// No description provided for @onboarding_alarm_cant.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t ring'**
+  String get onboarding_alarm_cant;
+
+  /// No description provided for @onboarding_alarm_denied.
+  ///
+  /// In en, this message translates to:
+  /// **'Eala can\'t ring without this. You can turn it on anytime in Settings.'**
+  String get onboarding_alarm_denied;
+
+  /// No description provided for @onboarding_alarm_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t set your alarm.'**
+  String get onboarding_alarm_failed;
+
+  /// No description provided for @onboarding_notify_kicker.
+  ///
+  /// In en, this message translates to:
+  /// **'No surprise charges'**
+  String get onboarding_notify_kicker;
+
+  /// No description provided for @onboarding_notify_title.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll warn you *before* we charge you.'**
+  String get onboarding_notify_title;
+
+  /// No description provided for @onboarding_notify_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'A radical idea for a subscription app, apparently.'**
+  String get onboarding_notify_sub;
+
+  /// No description provided for @onboarding_notify_day.
+  ///
+  /// In en, this message translates to:
+  /// **'Day 2'**
+  String get onboarding_notify_day;
+
+  /// No description provided for @onboarding_notify_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial ends tomorrow. Keep it, or cancel in two taps.'**
+  String get onboarding_notify_text;
+
+  /// No description provided for @onboarding_notify_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on notifications'**
+  String get onboarding_notify_button;
+
+  /// No description provided for @onboarding_paywall_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {time} alarm is *ready.* Keep it?'**
+  String onboarding_paywall_title(String time);
+
+  /// No description provided for @onboarding_paywall_f1.
+  ///
+  /// In en, this message translates to:
+  /// **'A new message every time'**
+  String get onboarding_paywall_f1;
+
+  /// No description provided for @onboarding_paywall_f1_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Written for your goal. Never repeated.'**
+  String get onboarding_paywall_f1_note;
+
+  /// No description provided for @onboarding_paywall_f2.
+  ///
+  /// In en, this message translates to:
+  /// **'{voices} voices, {tones} tones'**
+  String onboarding_paywall_f2(int voices, int tones);
+
+  /// No description provided for @onboarding_paywall_f2_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Gentle friend or tough coach.'**
+  String get onboarding_paywall_f2_note;
+
+  /// No description provided for @onboarding_paywall_f3.
+  ///
+  /// In en, this message translates to:
+  /// **'Rings through Silent and Focus'**
+  String get onboarding_paywall_f3;
+
+  /// No description provided for @onboarding_paywall_f3_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Even with the app closed.'**
+  String get onboarding_paywall_f3_note;
+
+  /// No description provided for @onboarding_paywall_f4.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 3 alarms'**
+  String get onboarding_paywall_f4;
+
+  /// No description provided for @onboarding_paywall_f4_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Different times on different days.'**
+  String get onboarding_paywall_f4_note;
+
+  /// No description provided for @onboarding_paywall_f5.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed it? It waits'**
+  String get onboarding_paywall_f5;
+
+  /// No description provided for @onboarding_paywall_f5_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Your message is kept for 24 hours.'**
+  String get onboarding_paywall_f5_note;
+
+  /// No description provided for @onboarding_paywall_f6.
+  ///
+  /// In en, this message translates to:
+  /// **'Your journey, kept'**
+  String get onboarding_paywall_f6;
+
+  /// No description provided for @onboarding_paywall_f6_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Every win and setback, in one place.'**
+  String get onboarding_paywall_f6_note;
+
+  /// No description provided for @onboarding_paywall_monthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get onboarding_paywall_monthly;
+
+  /// No description provided for @onboarding_paywall_monthly_price.
+  ///
+  /// In en, this message translates to:
+  /// **'\$9.99/mo'**
+  String get onboarding_paywall_monthly_price;
+
+  /// No description provided for @onboarding_paywall_annual.
+  ///
+  /// In en, this message translates to:
+  /// **'Annual'**
+  String get onboarding_paywall_annual;
+
+  /// No description provided for @onboarding_paywall_annual_price.
+  ///
+  /// In en, this message translates to:
+  /// **'\$1.54/week'**
+  String get onboarding_paywall_annual_price;
+
+  /// No description provided for @onboarding_paywall_free_days.
+  ///
+  /// In en, this message translates to:
+  /// **'3 days free'**
+  String get onboarding_paywall_free_days;
+
+  /// No description provided for @onboarding_paywall_start_trial.
+  ///
+  /// In en, this message translates to:
+  /// **'Start my 3 free days'**
+  String get onboarding_paywall_start_trial;
+
+  /// No description provided for @onboarding_paywall_subscribe_monthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe for \$9.99/month'**
+  String get onboarding_paywall_subscribe_monthly;
+
+  /// No description provided for @onboarding_paywall_note_annual.
+  ///
+  /// In en, this message translates to:
+  /// **'3 days free, then \$79.99 a year'**
+  String get onboarding_paywall_note_annual;
+
+  /// No description provided for @onboarding_paywall_note_monthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Billed monthly. Cancel anytime in Settings.'**
+  String get onboarding_paywall_note_monthly;
+
+  /// No description provided for @onboarding_offer_kicker.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you go'**
+  String get onboarding_offer_kicker;
+
+  /// No description provided for @onboarding_offer_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Fine. Here\'s the *honest discount.*'**
+  String get onboarding_offer_title;
+
+  /// No description provided for @onboarding_offer_was.
+  ///
+  /// In en, this message translates to:
+  /// **'\$79.99/year'**
+  String get onboarding_offer_was;
+
+  /// No description provided for @onboarding_offer_now.
+  ///
+  /// In en, this message translates to:
+  /// **'\$47.99'**
+  String get onboarding_offer_now;
+
+  /// No description provided for @onboarding_offer_per.
+  ///
+  /// In en, this message translates to:
+  /// **'per year · \$0.92 a week · price never goes up'**
+  String get onboarding_offer_per;
+
+  /// No description provided for @onboarding_offer_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Start 3 free days at \$47.99'**
+  String get onboarding_offer_button;
+
+  /// No description provided for @onboarding_offer_no.
+  ///
+  /// In en, this message translates to:
+  /// **'No thanks'**
+  String get onboarding_offer_no;
+
+  /// No description provided for @onboarding_offer_note.
+  ///
+  /// In en, this message translates to:
+  /// **'Then \$47.99/year. Cancel anytime.'**
+  String get onboarding_offer_note;
+
+  /// No description provided for @onboarding_done_kicker.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re in'**
+  String get onboarding_done_kicker;
+
+  /// No description provided for @onboarding_done_title.
+  ///
+  /// In en, this message translates to:
+  /// **'See you at *{time}*.'**
+  String onboarding_done_title(String time);
+
+  /// No description provided for @onboarding_done_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Now go to sleep. Seriously.'**
+  String get onboarding_done_sub;
+
+  /// No description provided for @onboarding_done_keep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your alarm safe on every phone'**
+  String get onboarding_done_keep;
+
+  /// No description provided for @onboarding_finish_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get onboarding_finish_failed;
+
+  /// Onboarding Writing: the goal could not be saved
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save your goal. Check your connection.'**
+  String get onboarding_save_failed;
+
+  /// No description provided for @onboarding_sign_in_apple.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Apple'**
+  String get onboarding_sign_in_apple;
+
+  /// No description provided for @onboarding_sign_in_google.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get onboarding_sign_in_google;
+
+  /// No description provided for @onboarding_sign_in_or.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get onboarding_sign_in_or;
+
+  /// No description provided for @onboarding_sign_in_email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get onboarding_sign_in_email;
+
+  /// No description provided for @onboarding_sign_in_email_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'you@example.com'**
+  String get onboarding_sign_in_email_hint;
+
+  /// No description provided for @onboarding_sign_in_email_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Email me a sign-in link'**
+  String get onboarding_sign_in_email_button;
+
+  /// No description provided for @onboarding_snooze_button.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze'**
+  String get onboarding_snooze_button;
+
+  /// No description provided for @onboarding_snooze_lost.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} minutes'**
+  String onboarding_snooze_lost(int minutes);
+
+  /// No description provided for @onboarding_snooze_min_unit.
+  ///
+  /// In en, this message translates to:
+  /// **' min'**
+  String get onboarding_snooze_min_unit;
+
+  /// No description provided for @onboarding_year_hours_unit.
+  ///
+  /// In en, this message translates to:
+  /// **' h'**
+  String get onboarding_year_hours_unit;
+
+  /// No description provided for @onboarding_year_days_unit.
+  ///
+  /// In en, this message translates to:
+  /// **' days'**
+  String get onboarding_year_days_unit;
+
+  /// No description provided for @onboarding_why_beeps.
+  ///
+  /// In en, this message translates to:
+  /// **'just beeps'**
+  String get onboarding_why_beeps;
+
+  /// No description provided for @onboarding_why_speaks.
+  ///
+  /// In en, this message translates to:
+  /// **'speaks *your why*'**
+  String get onboarding_why_speaks;
+
+  /// No description provided for @onboarding_why_card.
+  ///
+  /// In en, this message translates to:
+  /// **'An Eala alarm at 6:30 AM, every day, for a goal'**
+  String get onboarding_why_card;
+
+  /// No description provided for @onboarding_why_am.
+  ///
+  /// In en, this message translates to:
+  /// **'AM'**
+  String get onboarding_why_am;
+
+  /// No description provided for @onboarding_goal_title.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s your goal *about?*'**
+  String get onboarding_goal_title;
+
+  /// No description provided for @onboarding_goal_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one. Overachievers can add more later.'**
+  String get onboarding_goal_sub;
+
+  /// No description provided for @onboarding_name_label.
+  ///
+  /// In en, this message translates to:
+  /// **'First name'**
+  String get onboarding_name_label;
+
+  /// No description provided for @onboarding_voice_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Who\'s waking you *up?*'**
+  String get onboarding_voice_title;
+
+  /// No description provided for @onboarding_words_title.
+  ///
+  /// In en, this message translates to:
+  /// **'What exactly do you *want?*'**
+  String get onboarding_words_title;
+
+  /// No description provided for @onboarding_words_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Say it in a sentence or two.'**
+  String get onboarding_words_sub;
+
+  /// No description provided for @onboarding_words_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Your goal'**
+  String get onboarding_words_label;
+
+  /// No description provided for @onboarding_reason_kicker.
+  ///
+  /// In en, this message translates to:
+  /// **'The important one'**
+  String get onboarding_reason_kicker;
+
+  /// No description provided for @onboarding_reason_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Why does it *matter* to you?'**
+  String get onboarding_reason_title;
+
+  /// No description provided for @onboarding_reason_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Eala says this when you want five more minutes.'**
+  String get onboarding_reason_sub;
+
+  /// No description provided for @onboarding_reason_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reason'**
+  String get onboarding_reason_label;
+
+  /// No description provided for @onboarding_write_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type it, or tap the mic'**
+  String get onboarding_write_hint;
+
+  /// No description provided for @onboarding_write_starters.
+  ///
+  /// In en, this message translates to:
+  /// **'Or start from one of these'**
+  String get onboarding_write_starters;
+
+  /// No description provided for @onboarding_alarm_card.
+  ///
+  /// In en, this message translates to:
+  /// **'Even with Silent mode on, your alarm still rings'**
+  String get onboarding_alarm_card;
+
+  /// No description provided for @onboarding_notify_app.
+  ///
+  /// In en, this message translates to:
+  /// **'Eala'**
+  String get onboarding_notify_app;
+
+  /// No description provided for @onboarding_done_title_named.
+  ///
+  /// In en, this message translates to:
+  /// **'See you at *{time}*, {name}.'**
+  String onboarding_done_title_named(String time, String name);
+
+  /// No description provided for @onboarding_writing_progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get onboarding_writing_progress;
+
+  /// No description provided for @onboarding_today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get onboarding_today;
+
+  /// No description provided for @onboarding_hear_tweak.
+  ///
+  /// In en, this message translates to:
+  /// **'Tweak it'**
+  String get onboarding_hear_tweak;
+
+  /// No description provided for @onboarding_paywall_f7.
+  ///
+  /// In en, this message translates to:
+  /// **'100 messages a month'**
+  String get onboarding_paywall_f7;
+
+  /// No description provided for @onboarding_paywall_f7_note.
+  ///
+  /// In en, this message translates to:
+  /// **'More than you\'ll need.'**
+  String get onboarding_paywall_f7_note;
+
+  /// No description provided for @onboarding_paywall_restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get onboarding_paywall_restore;
+
+  /// No description provided for @onboarding_preview_stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop {name}'**
+  String onboarding_preview_stop(String name);
+
+  /// No description provided for @onboarding_preview_hear.
+  ///
+  /// In en, this message translates to:
+  /// **'Hear {name}'**
+  String onboarding_preview_hear(String name);
+
+  /// No description provided for @onboarding_write_mic.
+  ///
+  /// In en, this message translates to:
+  /// **'Say it out loud'**
+  String get onboarding_write_mic;
+
+  /// No description provided for @onboarding_hear_position.
+  ///
+  /// In en, this message translates to:
+  /// **'Message position'**
+  String get onboarding_hear_position;
+
+  /// No description provided for @onboarding_slide_to_stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide to stop'**
+  String get onboarding_slide_to_stop;
 }
 
 class _AppLocalizationsDelegate

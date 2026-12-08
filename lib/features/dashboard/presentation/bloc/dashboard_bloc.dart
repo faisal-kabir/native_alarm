@@ -12,6 +12,7 @@ import '../../../alarm_audio/domain/usecases/refresh_alarm_audio_usecase.dart';
 import '../../../auth/domain/entities/device_info.dart';
 import '../../../create_alarm/domain/usecases/sync_system_alarms_usecase.dart';
 import '../../../create_alarm/domain/usecases/upload_pending_alarms_usecase.dart';
+import '../../../onboarding/domain/usecases/onboarding_usecases.dart';
 import '../../../auth/domain/usecases/ensure_signed_in_usecase.dart';
 import '../../../auth/domain/usecases/finish_account_merge_usecase.dart';
 import '../../../auth/domain/usecases/sync_user_profile_usecase.dart';
@@ -42,6 +43,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   final RefreshAlarmAudioUseCase refreshAlarmAudioUseCase;
   final SyncSystemAlarmsUseCase syncSystemAlarmsUseCase;
   final UploadPendingAlarmsUseCase uploadPendingAlarmsUseCase;
+  final UploadPendingOnboardingUseCase uploadPendingOnboardingUseCase;
 
   StreamSubscription<String>? _tokenSubscription;
 
@@ -55,6 +57,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     this.refreshAlarmAudioUseCase,
     this.syncSystemAlarmsUseCase,
     this.uploadPendingAlarmsUseCase,
+    this.uploadPendingOnboardingUseCase,
   ) : super(const DashboardState()) {
     on<DashboardTabChangedEvent>((event, emit) {
       analytics.logScreen(screenNames[event.index]);
@@ -99,6 +102,8 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     final pending = uploadPendingAlarmsUseCase(
       UploadPendingAlarmsParams(DateTime.now()),
     );
+    // Onboarding answers finished offline reach the server too.
+    final onboarding = uploadPendingOnboardingUseCase(NoParams());
 
     // Keep a fresh copy of the user's row on the device; on failure the previous
     // copy (if any) stays available.
@@ -120,6 +125,10 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     (await pending).fold(
       (failure) => debugPrint('Alarms not all sent: ${failure.message}'),
       (sent) => debugPrint('Alarms sent to the server: $sent'),
+    );
+    (await onboarding).fold(
+      (failure) => debugPrint('Onboarding answers: ${failure.message}'),
+      (sent) => debugPrint('Onboarding answers on the server: $sent'),
     );
   }
 

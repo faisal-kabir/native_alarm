@@ -18,6 +18,10 @@ class SoundType extends Equatable {
   /// sample, never the user's own message. Null when the server has none yet.
   final String? sample;
 
+  /// The `sound_track` that suits this tone (column `sound_track_id`): the
+  /// onboarding's soundtrack step starts on it. Null when the server sets none.
+  final int? soundTrackId;
+
   const SoundType({
     required this.id,
     required this.title,
@@ -25,8 +29,17 @@ class SoundType extends Equatable {
     this.icon,
     this.color,
     this.sample,
+    this.soundTrackId,
   });
 
   @override
-  List<Object?> get props => [id, title, description, icon, color, sample];
+  List<Object?> get props => [
+    id,
+    title,
+    description,
+    icon,
+    color,
+    sample,
+    soundTrackId,
+  ];
 }

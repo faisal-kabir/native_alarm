@@ -44,6 +44,7 @@ Map<String, Object?> reasonDraftColumns(ReasonDraft draft) => {
   'sound_type_id': draft.soundTypeId,
   'voice_id': draft.voiceId,
   'length': draft.lengthSeconds,
+  if (draft.obstacle != null) 'obstacle': draft.obstacle,
 };
 
 @LazySingleton(as: ReasonRemoteDataSource)

@@ -1,5 +1,10 @@
+import 'dart:io';
+
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../../gen/assets.gen.dart';
+import '../network/media_url.dart';
 import '../utils/text_utils.dart';
 
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -7,6 +12,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../main.dart';
 import '../theme/app_color.dart';
 import '../theme/dimension.dart';
+import 'app_svg_icon.dart';
 import 'cached_svg_icon.dart';
 import 'check_circle.dart';
 import 'rise_in.dart';
@@ -22,6 +28,7 @@ class SelectItem {
     this.iconPath,
     this.iconFile,
     this.tileText,
+    this.iconAsset,
   });
 
   final Object id;
@@ -40,6 +47,20 @@ class SelectItem {
 
   /// Short text shown in the tile instead of an icon or letter, e.g. "45s".
   final String? tileText;
+
+  /// The app's own icon (a choice that is the app's, not the server's, e.g. the
+  /// onboarding's answers), painted in [tint].
+  final SvgGenImage? iconAsset;
+
+  /// [iconPath] is a picture (jpg / png / webp, e.g. a soundtrack's cover), not a
+  /// single-colour SVG: it fills the tile.
+  bool get iconIsPicture {
+    final path = iconPath?.toLowerCase() ?? '';
+    return path.endsWith('.jpg') ||
+        path.endsWith('.jpeg') ||
+        path.endsWith('.png') ||
+        path.endsWith('.webp');
+  }
 }
 
 /// A single-choice list of cards (area of life, tone, ...) with the app's selection
@@ -200,14 +221,45 @@ class _SelectRowState extends State<SelectRow>
       style: appTheme(context).textTheme.titleMedium!
           .copyWith(fontSize: 18.spMin, color: item.tint),
     );
+    final asset = item.iconAsset;
+    if (asset != null) return AppSvgIcon(asset, size: 20.r, color: item.tint);
     final path = item.iconPath;
     if (path == null || path.isEmpty) return letter;
+    if (item.iconIsPicture) return _picture(context, path, letter);
     return CachedSvgIcon(
       path: path,
       file: item.iconFile,
       size: 20.r,
       color: item.tint,
       fallback: Center(child: letter),
+    );
+  }
+
+  /// A picture icon over the whole tile: the copy the app downloaded (offline), else
+  /// the server's (cached); decoded at the tile's size.
+  Widget _picture(BuildContext context, String path, Widget letter) {
+    final size = 42.r;
+    final decode = (size * MediaQuery.devicePixelRatioOf(context)).round();
+    final file = widget.item.iconFile;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12.r),
+      child: SizedBox.square(
+        dimension: size,
+        child: file != null
+            ? Image.file(
+                File(file),
+                fit: BoxFit.cover,
+                cacheWidth: decode,
+                errorBuilder: (_, _, _) => Center(child: letter),
+              )
+            : CachedNetworkImage(
+                imageUrl: mediaUrl(path),
+                fit: BoxFit.cover,
+                memCacheWidth: decode,
+                fadeInDuration: const Duration(milliseconds: 250),
+                errorWidget: (_, _, _) => Center(child: letter),
+              ),
+      ),
     );
   }
 

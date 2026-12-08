@@ -10,6 +10,7 @@ class SoundTypeModel extends SoundType {
     super.icon,
     super.color,
     super.sample,
+    super.soundTrackId,
   });
 
   factory SoundTypeModel.fromJson(Map<String, dynamic> json) => SoundTypeModel(
@@ -19,5 +20,6 @@ class SoundTypeModel extends SoundType {
     icon: cleanText(json['icon']),
     color: parseHexColor(json['color'] as String?),
     sample: cleanText(json['sample']),
+    soundTrackId: (json['sound_track_id'] as num?)?.toInt(),
   );
 }

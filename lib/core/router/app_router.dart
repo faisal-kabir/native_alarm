@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import '../../features/alarm/domain/entities/alarm.dart';
 import '../../features/create_alarm/presentation/pages/create_alarm_page.dart';
 import '../../features/dashboard/presentation/pages/dashboard_page.dart';
+import '../../features/onboarding/domain/entities/onboarding_step.dart';
+import '../../features/onboarding/presentation/pages/onboarding_shell.dart';
+import '../../features/onboarding/presentation/pages/onboarding_step_page.dart';
 import '../../features/create_reason/presentation/pages/create_reason_page.dart';
 import '../../features/create_reason/presentation/pages/reason_ready_page.dart';
 import '../../features/reason_detail/presentation/pages/reason_detail_page.dart';
@@ -25,10 +28,34 @@ Page<void> appPage(GoRouterState state, Widget child) =>
 String? _needsReason(BuildContext context, GoRouterState state) =>
     state.extra is Reason ? null : RouteNames.dashboardPath;
 
+/// Whether the app opens on the onboarding (a fresh install that has not finished
+/// it). Set by `main()` before the first frame, from the device's record.
+bool showOnboarding = false;
+
 final GoRouter appRouter = GoRouter(
   navigatorKey: navigatorKey,
-  initialLocation: RouteNames.dashboardPath,
+  initialLocation: showOnboarding
+      ? OnboardingStep.hook.path
+      : RouteNames.dashboardPath,
   routes: [
+    // The onboarding: its BLoCs live in the shell; every screen is its own page, so
+    // moving on and back use the app's page transition and the back gesture.
+    ShellRoute(
+      pageBuilder: (context, state, child) =>
+          appPage(state, OnboardingShell(child: child)),
+      routes: [
+        GoRoute(
+          path: RouteNames.onboardingPath,
+          name: RouteNames.onboarding,
+          pageBuilder: (context, state) => appPage(
+            state,
+            OnboardingStepPage(
+              step: OnboardingStep.fromName(state.pathParameters['step']),
+            ),
+          ),
+        ),
+      ],
+    ),
     GoRoute(
       path: RouteNames.dashboardPath,
       name: RouteNames.dashboard,

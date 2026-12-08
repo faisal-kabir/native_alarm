@@ -23,6 +23,7 @@ import 'package:eala/features/goal_topic/domain/usecases/watch_general_whys_usec
 import 'package:eala/features/goal_topic/domain/usecases/watch_goal_topics_usecase.dart';
 import 'package:eala/features/reasons/domain/entities/reason_draft.dart';
 import 'package:eala/features/reasons/domain/usecases/create_reason_usecase.dart';
+import 'package:eala/features/reasons/domain/usecases/update_reason_usecase.dart';
 import 'package:eala/features/reasons/presentation/widgets/reason_row.dart';
 import 'package:eala/features/sound/domain/entities/sound_type.dart';
 import 'package:eala/features/sound/domain/usecases/get_sound_types_usecase.dart';
@@ -78,6 +79,7 @@ CreateReasonBloc buildBloc(
 ]) {
   final voiceRepo = voices ?? FakeVoiceRepository();
   final soundRepo = sound ?? FakeSoundRepository();
+  final reasonRepo = reasons ?? FakeReasonRepository();
   return CreateReasonBloc(
     WatchGoalTopicsUseCase(repo),
     WatchGeneralWhysUseCase(repo),
@@ -85,7 +87,8 @@ CreateReasonBloc buildBloc(
     WatchVoicesUseCase(voiceRepo),
     RefreshVoicesUseCase(voiceRepo),
     GetSoundTypesUseCase(soundRepo),
-    CreateReasonUseCase(reasons ?? FakeReasonRepository()),
+    CreateReasonUseCase(reasonRepo),
+    UpdateReasonUseCase(reasonRepo),
   );
 }
 
@@ -791,7 +794,7 @@ void main() {
       });
 
       testWidgets(
-        'play plays the sample (base URL added), shows the animation, and stops',
+        'play plays the sample (base URL added), shows it playing, and stops',
         (tester) async {
           await toVoiceStep(tester);
           await tester.tap(playOf('Astra'));
@@ -800,7 +803,7 @@ void main() {
 
           final player = lastFakeSamplePlayer!;
           expect(player.played, ['${AppConstant.baseUrl}audio/astra.mp3']);
-          expect(find.byType(PlayBars), findsOneWidget);
+          expect(tester.widget<PlayButton>(playOf('Astra')).playing, isTrue);
           expect(
             tester.widget<PlayButton>(playOf('Astra')).label,
             'Stop Astra',
@@ -810,7 +813,7 @@ void main() {
           await tester.tap(playOf('Astra'));
           await tester.pump(const Duration(milliseconds: 300));
           expect(player.stops, 1);
-          expect(find.byType(PlayBars), findsNothing);
+          expect(tester.widget<PlayButton>(playOf('Astra')).playing, isFalse);
         },
       );
 
@@ -820,7 +823,7 @@ void main() {
         await tester.tap(playOf('Astra'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
-        expect(find.byType(PlayBars), findsNothing);
+        expect(tester.widget<PlayButton>(playOf('Astra')).playing, isFalse);
         expect(find.textContaining('Couldn’t play this voice'), findsOneWidget);
       });
 

@@ -39,5 +39,6 @@ Reason reasonFromJson(Map<String, dynamic> json) {
     voice: voice == null ? null : VoiceModel.fromJson(voice),
     createdAt: DateTime.tryParse('${json['created_at']}')?.toLocal(),
     alarmId: (json['alarm_id'] as num?)?.toInt(),
+    obstacle: cleanText(json['obstacle']),
   );
 }

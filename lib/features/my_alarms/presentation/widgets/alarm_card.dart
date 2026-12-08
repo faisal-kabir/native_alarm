@@ -57,14 +57,15 @@ String alarmRingsLabel(
 /// alarm") and a row (every other alarm, under "All alarms").
 /// * the goal (its voice's 28 face, greyed while off, and its name) and the on / off
 ///   switch;
-/// * the time it rings next, light and large, with "AM" / "PM" (orange on the hero);
+/// * the time it rings next, light and large, with "AM" / "PM";
 /// * when that is ([alarmRingsLabel]);
-/// * the seven days (S M T W T F S): its days orange, the next ring's day ringed in
+/// * the seven days (S M T W T F S): its days white, the next ring's day ringed in
 ///   white; a one-off has none.
 /// Switched off, the card stays solid and only its contents turn grey (the days too).
 /// [blocked] (switched on, but the system has not granted alarm access) promises no
 /// ring and marks no day; the switch keeps the person's choice. A tap ([onTap]) opens
-/// it in the editor; pressed, the card shrinks to 97 % and goes #2C2C2E.
+/// it in the editor; pressed, the card shrinks to 97 % and goes #1C1C1E. The card is #121212 with a
+/// 1 pt #1E1E1E edge. [nameTrailing] follows the name (the onboarding's typing caret).
 class AlarmCard extends StatefulWidget {
   const AlarmCard({
     super.key,
@@ -75,6 +76,7 @@ class AlarmCard extends StatefulWidget {
     required this.onTap,
     this.hero = false,
     this.blocked = false,
+    this.nameTrailing,
   });
 
   final Alarm alarm;
@@ -89,6 +91,9 @@ class AlarmCard extends StatefulWidget {
   final VoidCallback onTap;
   final bool hero;
   final bool blocked;
+
+  /// Drawn right after the goal's name (the onboarding's typing caret).
+  final Widget? nameTrailing;
 
   static const Duration _fade = Duration(milliseconds: 300);
 
@@ -120,7 +125,7 @@ class _AlarmCardState extends State<AlarmCard> {
     final days = {for (final d in alarm.repeatWeekdays) d % 7};
     final name = reason?.name ?? alarm.label ?? '';
     final meta = alarmRingsLabel(alarm, now, strings, blocked: blocked);
-    final ink = on ? AppColor.white : AppColor.textSecondary;
+    final ink = on ? AppColor.white : AppColor.textGrey;
 
     return Semantics(
       container: true,
@@ -148,8 +153,9 @@ class _AlarmCardState extends State<AlarmCard> {
                 ? REdgeInsets.fromLTRB(16, 20, 16, 18)
                 : REdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: _down ? AppColor.surfaceSecondary : AppColor.cardColor,
+              color: _down ? AppColor.cardColor : AppColor.cardDeep,
               borderRadius: BorderRadius.circular(20.r),
+              border: Border.all(color: AppColor.cardEdge),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -181,8 +187,23 @@ class _AlarmCardState extends State<AlarmCard> {
                                     letterSpacing: -0.2,
                                     color: ink,
                                   ),
-                                  child: Text(
-                                    name,
+                                  child: Text.rich(
+                                    TextSpan(
+                                      text: name,
+                                      children: [
+                                        if (widget.nameTrailing
+                                            case final trailing?)
+                                          WidgetSpan(
+                                            alignment: PlaceholderAlignment
+                                                .aboveBaseline,
+                                            baseline: TextBaseline.alphabetic,
+                                            child: Transform.translate(
+                                              offset: Offset(0, 3.r),
+                                              child: trailing,
+                                            ),
+                                          ),
+                                      ],
+                                    ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -226,13 +247,11 @@ class _AlarmCardState extends State<AlarmCard> {
                       AnimatedDefaultTextStyle(
                         duration: fade,
                         style: textTheme.titleLarge!.copyWith(
-                          fontSize: (hero ? 19 : 16).spMin,
+                          fontSize: (hero ? 20 : 16).spMin,
                           height: 1,
                           fontWeight: Dimension.textSemiBold,
                           letterSpacing: 0,
-                          color: hero && on
-                              ? AppColor.primary
-                              : AppColor.textSecondary,
+                          color: ink,
                         ),
                         child: Text(time.meridiem),
                       ),
@@ -253,7 +272,7 @@ class _AlarmCardState extends State<AlarmCard> {
                         fontSize: 15.spMin,
                         height: 17.5 / 15,
                         letterSpacing: -0.2,
-                        color: AppColor.textSecondary,
+                        color: AppColor.textGrey,
                       ),
                     ),
                   ),
@@ -279,9 +298,9 @@ class _AlarmCardState extends State<AlarmCard> {
   }
 }
 
-/// The seven days, reporting rather than asking: a day it rings is orange with black
-/// letters, the next one to ring wears a 1.5 white ring 2 off it, the rest are #2C2C2E
-/// with grey letters. Switched off, its days stay marked in grey (#3A3A3C). 30 (gap 6,
+/// The seven days, reporting rather than asking: a day it rings is white with black
+/// letters, the next one to ring wears a 1.5 white ring 2 off it, the rest are #1C1C1E
+/// with grey letters. Switched off, its days stay marked in systemGray. 30 (gap 6,
 /// letters 13) or [small] 27 (gap 5, 12).
 class _Days extends StatelessWidget {
   const _Days({
@@ -325,16 +344,16 @@ class _Days extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: days.contains(d)
-                    ? (off ? AppColor.slotFree : AppColor.primary)
-                    : AppColor.surfaceSecondary,
+                    ? (off ? AppColor.systemGray : AppColor.white)
+                    : AppColor.cardColor,
               ),
               child: AnimatedDefaultTextStyle(
                 duration: AlarmCard._fade,
                 curve: _ease,
                 style: style.copyWith(
                   color: days.contains(d)
-                      ? (off ? AppColor.textSecondary : AppColor.onPrimary)
-                      : (off ? AppColor.textMuted : AppColor.textSecondary),
+                      ? AppColor.onPrimary
+                      : (off ? AppColor.textGreyDim : AppColor.textGrey),
                 ),
                 child: Text(letters[d]),
               ),

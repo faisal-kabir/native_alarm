@@ -20,6 +20,7 @@ import 'package:eala/features/auth/domain/usecases/finish_account_merge_usecase.
 import 'package:eala/features/auth/domain/usecases/sync_user_profile_usecase.dart';
 import 'package:eala/features/auth/domain/usecases/update_device_info_usecase.dart';
 import 'package:eala/features/settings/domain/usecases/get_app_info_usecase.dart';
+import 'package:eala/features/onboarding/domain/usecases/onboarding_usecases.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -228,6 +229,7 @@ void main() {
         FakeAlarmRepository(),
         FakeRemoteAlarmRepository(),
       ),
+      UploadPendingOnboardingUseCase(FakeOnboardingRepository()),
     )..add(const EnsureSessionEvent());
     await Future<void>.delayed(Duration.zero);
     await Future<void>.delayed(Duration.zero);
@@ -273,6 +275,7 @@ void main() {
         FakeAlarmRepository(),
         FakeRemoteAlarmRepository(),
       ),
+      UploadPendingOnboardingUseCase(FakeOnboardingRepository()),
     );
 
     setFcmToken('fresh-token');
