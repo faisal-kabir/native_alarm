@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:drift/native.dart';
+import 'package:eala/core/constants/app_constant.dart';
 import 'package:eala/core/database/app_database.dart';
 import 'package:eala/core/error/exceptions.dart';
 import 'package:eala/features/alarm/domain/entities/alarm.dart';
@@ -190,7 +191,10 @@ void main() {
       });
       expect((reason.area, reason.sound, reason.voice), (null, null, null));
       expect((reason.areaId, reason.soundTypeId, reason.voiceId), (4, 5, 6));
-      expect((reason.why, reason.lengthSeconds), ('', 30));
+      expect((reason.why, reason.lengthSeconds), (
+        '',
+        AppConstant.defaultReasonLengthSeconds,
+      ));
       expect(reason.alarmId, isNull);
     });
 
@@ -439,8 +443,10 @@ void main() {
 
     test('ReasonReadyBloc: a failed rename puts the old name back', () async {
       final created = await create();
-      final bloc = ReasonReadyBloc(RenameReasonUseCase(repository))
-        ..add(ReasonReadyStartedEvent(created.id, created.name));
+      final bloc = ReasonReadyBloc(
+        RenameReasonUseCase(repository),
+        WatchAlarmsUseCase(FakeAlarmRepository()),
+      )..add(ReasonReadyStartedEvent(created.id, created.name));
       await Future<void>.delayed(Duration.zero);
       remote.offline = true;
       bloc.add(const ReasonRenamedEvent('Mornings'));

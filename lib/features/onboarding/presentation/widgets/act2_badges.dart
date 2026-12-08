@@ -35,7 +35,9 @@ class Act2BadgeView extends StatelessWidget {
   final Act2Badge badge;
 
   @override
-  Widget build(BuildContext context) => StepBadge(
-    child: AppSvgIcon(badge.icon, size: 22.r, color: AppColor.onPrimary),
-  );
+  Widget build(BuildContext context) => OnboardingInApp.of(context)
+      ? const SizedBox.shrink()
+      : StepBadge(
+          child: AppSvgIcon(badge.icon, size: 22.r, color: AppColor.onPrimary),
+        );
 }

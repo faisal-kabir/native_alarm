@@ -27,22 +27,42 @@ import '../widgets/reason_summary_card.dart';
 /// its id). There is no close button: back (button or gesture) does what "Save for
 /// later" does - return to the reasons list, where the new reason rises in.
 ///
+/// The buttons ([ReasonReadyFoot]): opened from a half-made alarm ([forAlarm]) one
+/// "Use with alarm" pops with `true` (back gives nothing); otherwise "Use with alarm"
+/// and "Save for later" while an alarm place is free, else one "Done".
+///
 /// Arrival, on one 2.5 s timeline: the seal springs in (0.15 s), its tick is drawn
 /// (0.55 s), a green ring leaves it (0.9 s), the heading (0.9 s), the card (1.2 s)
 /// and the buttons (1.6 s) rise in; one light haptic at 0.65 s. With reduced motion
 /// everything is simply there.
 class ReasonReadyPage extends StatelessWidget {
-  const ReasonReadyPage({super.key, required this.reason});
+  const ReasonReadyPage({
+    super.key,
+    required this.reason,
+    this.forAlarm = false,
+  });
 
   /// The reason just saved (its area, sound and voice joined in).
   final Reason reason;
+
+  /// Opened from the alarm editor's "New Goal" (see [forAlarmQuery]).
+  final bool forAlarm;
+
+  /// The route's query that asks for [forAlarm].
+  static const String forAlarmQuery = 'for=alarm';
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (BuildContext context) =>
           instance<ReasonReadyBloc>()
-            ..add(ReasonReadyStartedEvent(reason.id, reason.name)),
+            ..add(
+              ReasonReadyStartedEvent(
+                reason.id,
+                reason.name,
+                forAlarm: forAlarm,
+              ),
+            ),
       child: _ReadyView(reason: reason),
     );
   }
@@ -121,10 +141,15 @@ class _ReadyViewState extends State<_ReadyView>
   }
 
   /// The alarm editor in this page's place, the new reason already chosen; back from it
-  /// returns to where Create Reason was opened. A name being edited is saved first.
-  void _useWithAlarm() {
+  /// returns to where Create Reason was opened. From a half-made alarm: back to it,
+  /// with `true`. A name being edited is saved first.
+  void _useWithAlarm(ReasonReadyFoot foot) {
     FocusManager.instance.primaryFocus?.unfocus();
     HapticFeedback.lightImpact();
+    if (foot == ReasonReadyFoot.returnToAlarm) {
+      context.pop(true);
+      return;
+    }
     context.pushReplacement(
       RouteNames.createAlarmPath,
       extra: widget.reason.id,
@@ -217,20 +242,34 @@ class _ReadyViewState extends State<_ReadyView>
                   dy: 12,
                   child: Padding(
                     padding: REdgeInsets.fromLTRB(24, 8, 24, 8),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        PillButton(
-                          label: strings.reason_ready_use_with_alarm,
-                          enabled: true,
-                          onPressed: _useWithAlarm,
-                        ),
-                        SizedBox(height: 10.h),
-                        GhostButton(
-                          label: strings.reason_ready_save_for_later,
-                          onPressed: _saveForLater,
-                        ),
-                      ],
+                    child: BlocBuilder<ReasonReadyBloc, ReasonReadyState>(
+                      buildWhen: (a, b) => a.foot != b.foot,
+                      builder: (context, state) => Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: switch (state.foot) {
+                          ReasonReadyFoot.done => [
+                            PillButton(
+                              label: strings.reason_ready_done,
+                              enabled: true,
+                              onPressed: _saveForLater,
+                            ),
+                          ],
+                          final foot => [
+                            PillButton(
+                              label: strings.reason_ready_use_with_alarm,
+                              enabled: true,
+                              onPressed: () => _useWithAlarm(foot),
+                            ),
+                            if (foot == ReasonReadyFoot.useOrLater) ...[
+                              SizedBox(height: 10.h),
+                              GhostButton(
+                                label: strings.reason_ready_save_for_later,
+                                onPressed: _saveForLater,
+                              ),
+                            ],
+                          ],
+                        },
+                      ),
                     ),
                   ),
                 ),

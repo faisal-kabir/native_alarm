@@ -93,11 +93,11 @@ void main() {
       expect(topicNamed(all, ''), isNull);
     });
 
-    test('the chips arrive in steps of 20, then 15, then the rest', () {
-      expect(chipSteps(50), [20, 35, 50]);
-      expect(chipSteps(30), [20, 30]);
+    test('the chips arrive in steps of 15, 30, 40, then the rest', () {
+      expect(chipSteps(50), [15, 30, 40, 50]);
+      expect(chipSteps(30), [15, 30]);
       expect(chipSteps(10), [10]);
-      expect(chipSteps(20), [20]);
+      expect(chipSteps(15), [15]);
     });
 
     test('words that call for gentleness', () {

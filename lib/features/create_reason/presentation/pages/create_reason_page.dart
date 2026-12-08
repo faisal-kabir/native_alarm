@@ -1,21 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/router/route_names.dart';
-import '../../../../core/widgets/pill_button.dart';
-import '../../../../core/widgets/step_top_bar.dart';
+import '../../../../core/constants/app_constant.dart';
 import '../../../../main.dart';
 import '../bloc/create_reason_bloc.dart';
 import '../bloc/create_reason_event.dart';
 import '../bloc/create_reason_state.dart';
-import '../widgets/matter_step.dart';
-import '../widgets/purpose_step.dart';
-import '../widgets/select_sound_step.dart';
-import '../widgets/select_voice_step.dart';
+import '../../../onboarding/presentation/widgets/goal_steps.dart';
+import '../../../onboarding/presentation/widgets/onboarding_screen.dart';
 import '../widgets/topic_step.dart';
+import 'reason_ready_page.dart';
 
 /// The mother page of the Create Goal flow. It owns the top progress bar, the
 /// "Continue" button and a PageView whose pages are the steps, in order; every step's
@@ -26,8 +25,9 @@ import '../widgets/topic_step.dart';
 /// `CreateReasonState.canContinue` a case.
 ///
 /// [returnReason]: opened by another flow that needs a Reason (the alarm editor's
-/// "New Reason"): once saved, it pops with the [Reason] instead of showing the ready
-/// screen. Push it with `extra: CreateReasonPage.returnReasonExtra`.
+/// "New Reason"): once saved, the ready screen offers one "Use with alarm", and this
+/// page pops with the [Reason] if it was used (with nothing if the ready screen was
+/// left). Push it with `extra: CreateReasonPage.returnReasonExtra`.
 class CreateReasonPage extends StatelessWidget {
   const CreateReasonPage({super.key, this.returnReason = false});
 
@@ -58,15 +58,6 @@ class _CreateReasonView extends StatefulWidget {
 }
 
 class _CreateReasonViewState extends State<_CreateReasonView> {
-  /// The step pages, in order.
-  static const List<Widget> _steps = [
-    TopicStep(),
-    PurposeStep(),
-    MatterStep(),
-    SelectVoiceStep(),
-    SelectSoundStep(),
-  ];
-
   final PageController _pages = PageController();
 
   @override
@@ -77,15 +68,20 @@ class _CreateReasonViewState extends State<_CreateReasonView> {
 
   /// The reason is saved: the ready screen takes this page's place, so back from it
   /// lands on the reasons list, not on a finished form. A flow that asked for the
-  /// Reason gets it back instead.
-  void _openReady(BuildContext context, CreateReasonState state) {
+  /// Reason opens it on top and leaves with it as the ready screen does (both go
+  /// together, so the finished form is never seen again).
+  Future<void> _openReady(BuildContext context, CreateReasonState state) async {
     final reason = state.createdReason;
     if (reason == null) return;
-    if (widget.returnReason) {
-      context.pop(reason);
+    if (!widget.returnReason) {
+      context.pushReplacement(RouteNames.reasonReadyPath, extra: reason);
       return;
     }
-    context.pushReplacement(RouteNames.reasonReadyPath, extra: reason);
+    final used = await context.push<bool>(
+      '${RouteNames.reasonReadyPath}?${ReasonReadyPage.forAlarmQuery}',
+      extra: reason,
+    );
+    if (context.mounted) context.pop(used == true ? reason : null);
   }
 
   @override
@@ -98,7 +94,7 @@ class _CreateReasonViewState extends State<_CreateReasonView> {
       listener: (context, state) {
         switch (state.saveStatus) {
           case SaveStatus.saved:
-            _openReady(context, state);
+            unawaited(_openReady(context, state));
           case SaveStatus.failed:
             ScaffoldMessenger.of(
               context,
@@ -111,55 +107,50 @@ class _CreateReasonViewState extends State<_CreateReasonView> {
             );
         }
       },
-      buildWhen: (a, b) =>
-          a.stepIndex != b.stepIndex ||
-          a.canContinue != b.canContinue ||
-          a.continueSkips != b.continueSkips ||
-          a.isLastStep != b.isLastStep ||
-          a.saveStatus != b.saveStatus,
+      buildWhen: (a, b) => a.stepIndex != b.stepIndex,
       builder: (context, state) {
-        final first = state.stepIndex == CreateReasonState.topicStep;
+        void back() => state.stepIndex == CreateReasonState.topicStep
+            ? context.pop()
+            : bloc.add(const PreviousStepEvent());
+        void next() => bloc.add(const NextStepEvent());
+        // The step pages, in order: onboarding's own screens, without its bloom,
+        // badges and kickers, so a later goal is made the way the first was.
+        const count = AppConstant.createReasonStepCount;
+        double at(int step) => (step + 1) / count * 100;
         return PopScope(
           // The system back gesture goes one step back; only the first step closes.
-          canPop: first,
+          canPop: state.stepIndex == CreateReasonState.topicStep,
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop) bloc.add(const PreviousStepEvent());
           },
           child: Scaffold(
-            body: SafeArea(
-              child: Column(
+            body: OnboardingInApp(
+              child: PageView(
+                controller: _pages,
+                physics: const NeverScrollableScrollPhysics(),
                 children: [
-                  StepTopBar(
-                    progress: state.progress,
-                    onBack: () => first
-                        ? context.pop()
-                        : bloc.add(const PreviousStepEvent()),
+                  TopicStep(
+                    onBack: back,
+                    onNext: next,
+                    progress: at(CreateReasonState.topicStep),
                   ),
-                  Expanded(
-                    child: PageView(
-                      controller: _pages,
-                      physics: const NeverScrollableScrollPhysics(),
-                      children: _steps,
-                    ),
+                  GoalWriteStep(
+                    why: false,
+                    onBack: back,
+                    onNext: next,
+                    progress: at(CreateReasonState.purposeStep),
                   ),
-                  Padding(
-                    padding: REdgeInsets.fromLTRB(24, 10, 24, 8),
-                    child: PillButton(
-                      label: state.continueSkips
-                          ? strings.common_skip_for_now
-                          : !state.isLastStep
-                          ? strings.common_continue
-                          : state.saveStatus == SaveStatus.saving
-                          ? strings.common_saving
-                          : strings.create_reason_create,
-                      quiet: state.continueSkips,
-                      enabled: state.canContinue,
-                      onPressed: () => bloc.add(
-                        state.isLastStep
-                            ? const CreateReasonSubmittedEvent()
-                            : const NextStepEvent(),
-                      ),
-                    ),
+                  GoalWriteStep(
+                    why: true,
+                    onBack: back,
+                    onNext: next,
+                    progress: at(CreateReasonState.matterStep),
+                  ),
+                  GoalVoiceStep(
+                    onBack: back,
+                    onNext: () => bloc.add(const CreateReasonSubmittedEvent()),
+                    progress: at(CreateReasonState.voiceStep),
+                    cta: strings.create_reason_create,
                   ),
                 ],
               ),

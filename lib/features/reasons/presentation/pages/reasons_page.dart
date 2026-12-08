@@ -3,10 +3,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/constants/app_constant.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/router/route_names.dart';
 import '../../../../core/widgets/add_card.dart';
+import '../../../../core/widgets/app_alert.dart';
 import '../../../../core/widgets/rise_in.dart';
+import '../../../../core/widgets/section_header.dart';
+import '../../../../core/widgets/slot_meter.dart';
 import '../../../../main.dart';
 import '../../domain/entities/reason.dart';
 import '../bloc/reasons_bloc.dart';
@@ -15,7 +19,9 @@ import '../bloc/reasons_state.dart';
 import '../widgets/reason_emblem.dart';
 import '../widgets/reason_row.dart';
 
-/// The "Reasons" tab of the Dashboard.
+/// The "Goals" tab of the Dashboard: "My Goals", how many of the goal places are in
+/// use, every goal (those whose alarm is on first, then those whose alarm is off,
+/// then the rest, each in the order made) and the add card, always there.
 class ReasonsPage extends StatelessWidget {
   const ReasonsPage({super.key});
 
@@ -82,6 +88,51 @@ class _ReasonsViewState extends State<_ReasonsView>
     }
   }
 
+  /// The meter's explanation.
+  void _guide() {
+    final strings = appLanguage(context);
+    showAppAlert<void>(
+      context,
+      title: strings.reasons_guide_title,
+      message: strings.reasons_guide_message(
+        AppConstant.maxReasonCount,
+        AppConstant.maxAlarmCount,
+      ),
+      actions: [AppAlertAction(label: strings.common_got_it, value: null)],
+    );
+  }
+
+  /// "New Goal": the Create Goal flow while a place is free; with every place
+  /// taken, how to free one.
+  void _create(int count) {
+    if (count < AppConstant.maxReasonCount) {
+      context.push(RouteNames.createReasonPath);
+      return;
+    }
+    final strings = appLanguage(context);
+    showAppAlert<void>(
+      context,
+      title: strings.reasons_full_title(AppConstant.maxReasonCount),
+      message: strings.reasons_full_message,
+      actions: [AppAlertAction(label: strings.common_got_it, value: null)],
+    );
+  }
+
+  /// Alarm on first, then alarm off, then no alarm; the made order within each.
+  static List<Reason> _ordered(List<Reason> reasons, Map<int, bool> alarmOn) {
+    int rank(Reason r) => switch (alarmOn[r.id]) {
+      true => 0,
+      false => 1,
+      null => 2,
+    };
+    final order = [for (var i = 0; i < reasons.length; i++) i]
+      ..sort((a, b) {
+        final byRank = rank(reasons[a]) - rank(reasons[b]);
+        return byRank != 0 ? byRank : a - b;
+      });
+    return [for (final i in order) reasons[i]];
+  }
+
   Widget _row(Reason reason, bool? alarmOn, bool onTop) {
     final row = ReasonRow(
       reason: reason,
@@ -119,7 +170,9 @@ class _ReasonsViewState extends State<_ReasonsView>
       child: BlocBuilder<ReasonsBloc, ReasonsState>(
         builder: (context, state) {
           final loaded = state is ReasonsLoaded ? state : null;
-          final reasons = loaded?.reasons ?? const <Reason>[];
+          final reasons = loaded == null
+              ? const <Reason>[]
+              : _ordered(loaded.reasons, loaded.alarmOn);
           if (loaded != null) _track(reasons);
           return ListView(
             // Bottom padding lets the last row scroll clear of the tab bar.
@@ -134,7 +187,20 @@ class _ReasonsViewState extends State<_ReasonsView>
                   style: appTheme(context).textTheme.headlineLarge,
                 ),
               ),
-              SizedBox(height: 24.h),
+              Padding(
+                padding: REdgeInsets.only(top: 24, bottom: 10),
+                child: SectionHeader(
+                  title: strings.reasons_all_goals,
+                  trailing: SlotMeter(
+                    used: reasons.length,
+                    total: AppConstant.maxReasonCount,
+                    semanticLabel: strings.reasons_slot_meter_semantics(
+                      AppConstant.maxReasonCount,
+                    ),
+                    onTap: _guide,
+                  ),
+                ),
+              ),
               for (final reason in reasons) ...[
                 _row(reason, loaded?.alarmOn[reason.id], onTop),
                 SizedBox(height: 10.h),
@@ -145,7 +211,7 @@ class _ReasonsViewState extends State<_ReasonsView>
                   title: strings.reasons_add_first_title,
                   subtitle: strings.reasons_add_first_subtitle,
                   label: strings.reasons_add_label,
-                  onTap: () => context.push(RouteNames.createReasonPath),
+                  onTap: () => _create(reasons.length),
                 ),
             ],
           );

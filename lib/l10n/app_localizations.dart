@@ -271,11 +271,11 @@ abstract class AppLocalizations {
   /// **'Your alarms'**
   String get my_alarms_your_alarms;
 
-  /// Alarm limit shown beside the slot pills.
+  /// The limit shown beside the slot pills (alarms, goals).
   ///
   /// In en, this message translates to:
   /// **'Up to {count}'**
-  String my_alarms_slot_meter_label(int count);
+  String slot_meter_label(int count);
 
   /// Screen reader label of the slot meter.
   ///
@@ -312,6 +312,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'My Goals'**
   String get reasons_title;
+
+  /// No description provided for @reasons_all_goals.
+  ///
+  /// In en, this message translates to:
+  /// **'All goals'**
+  String get reasons_all_goals;
+
+  /// Screen reader label of the goals slot meter.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count} goals'**
+  String reasons_slot_meter_semantics(int count);
+
+  /// No description provided for @reasons_guide_title.
+  ///
+  /// In en, this message translates to:
+  /// **'How goals work'**
+  String get reasons_guide_title;
+
+  /// The goals slot meter's explanation.
+  ///
+  /// In en, this message translates to:
+  /// **'A goal is what you want, and why. It’s what you wake up to.\nSave up to {goals} goals. Up to {alarms} can be on alarms.\nHave {goals}? Delete one to add a new one.'**
+  String reasons_guide_message(int goals, int alarms);
+
+  /// New Goal tapped with every goal place taken.
+  ///
+  /// In en, this message translates to:
+  /// **'You have {count} goals'**
+  String reasons_full_title(int count);
+
+  /// No description provided for @reasons_full_message.
+  ///
+  /// In en, this message translates to:
+  /// **'That’s the most you can save. Delete one to add a new one.\nOpen a goal, tap ••• and choose Delete.'**
+  String get reasons_full_message;
+
+  /// No description provided for @common_got_it.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get common_got_it;
+
+  /// No description provided for @reason_ready_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get reason_ready_done;
 
   /// No description provided for @reasons_add_first_title.
   ///
@@ -351,7 +399,7 @@ abstract class AppLocalizations {
   /// Heading of the first Create Reason step. Words between stars are drawn in the brand colour.
   ///
   /// In en, this message translates to:
-  /// **'What do you want\nto *wake up for*?'**
+  /// **'What\'s your goal *about?*'**
   String get create_reason_area_title;
 
   /// No description provided for @common_list_error.
@@ -369,14 +417,8 @@ abstract class AppLocalizations {
   /// No description provided for @create_reason_topic_semantics.
   ///
   /// In en, this message translates to:
-  /// **'What you wake up for, in a few words'**
+  /// **'Search or type your own'**
   String get create_reason_topic_semantics;
-
-  /// No description provided for @create_reason_topic_chips.
-  ///
-  /// In en, this message translates to:
-  /// **'Or pick one'**
-  String get create_reason_topic_chips;
 
   /// No description provided for @create_reason_topic_more.
   ///
@@ -384,65 +426,11 @@ abstract class AppLocalizations {
   /// **'More'**
   String get create_reason_topic_more;
 
-  /// No description provided for @create_reason_topic_more_semantics.
-  ///
-  /// In en, this message translates to:
-  /// **'Show more'**
-  String get create_reason_topic_more_semantics;
-
   /// No description provided for @create_reason_topic_clear.
   ///
   /// In en, this message translates to:
   /// **'Clear'**
   String get create_reason_topic_clear;
-
-  /// No description provided for @create_reason_topic_left.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} left'**
-  String create_reason_topic_left(int count);
-
-  /// No description provided for @create_reason_topic_example_1.
-  ///
-  /// In en, this message translates to:
-  /// **'My garden'**
-  String get create_reason_topic_example_1;
-
-  /// No description provided for @create_reason_topic_example_2.
-  ///
-  /// In en, this message translates to:
-  /// **'My dog'**
-  String get create_reason_topic_example_2;
-
-  /// No description provided for @create_reason_topic_example_3.
-  ///
-  /// In en, this message translates to:
-  /// **'Painting'**
-  String get create_reason_topic_example_3;
-
-  /// No description provided for @create_reason_topic_example_4.
-  ///
-  /// In en, this message translates to:
-  /// **'Coaching kids'**
-  String get create_reason_topic_example_4;
-
-  /// No description provided for @create_reason_topic_example_5.
-  ///
-  /// In en, this message translates to:
-  /// **'Volunteering'**
-  String get create_reason_topic_example_5;
-
-  /// No description provided for @create_reason_topic_example_6.
-  ///
-  /// In en, this message translates to:
-  /// **'Surfing'**
-  String get create_reason_topic_example_6;
-
-  /// Heading of the second Create Reason step. Words between stars are drawn in the brand colour.
-  ///
-  /// In en, this message translates to:
-  /// **'What are you\n*working toward*?'**
-  String get create_reason_purpose_title;
 
   /// No description provided for @create_reason_purpose_hint.
   ///
@@ -474,53 +462,17 @@ abstract class AppLocalizations {
   /// **'Couldn’t load ideas.'**
   String get suggestions_load_failed;
 
-  /// Heading of the optional third Create Reason step. Words between stars are drawn in the brand colour.
-  ///
-  /// In en, this message translates to:
-  /// **'Why does it\n*matter to you*?'**
-  String get create_reason_matter_title;
-
-  /// No description provided for @create_reason_matter_for.
-  ///
-  /// In en, this message translates to:
-  /// **'For'**
-  String get create_reason_matter_for;
-
   /// No description provided for @create_reason_matter_hint.
   ///
   /// In en, this message translates to:
   /// **'This matters to me because…'**
   String get create_reason_matter_hint;
 
-  /// No description provided for @create_reason_matter_too_short.
-  ///
-  /// In en, this message translates to:
-  /// **'A few more words, or clear it to skip.'**
-  String get create_reason_matter_too_short;
-
-  /// No description provided for @common_optional.
-  ///
-  /// In en, this message translates to:
-  /// **'Optional'**
-  String get common_optional;
-
   /// No description provided for @common_skip_for_now.
   ///
   /// In en, this message translates to:
   /// **'Skip for now'**
   String get common_skip_for_now;
-
-  /// No description provided for @quoted_text.
-  ///
-  /// In en, this message translates to:
-  /// **'“{text}”'**
-  String quoted_text(String text);
-
-  /// Heading of the last Create Reason step. Words between stars are drawn in the brand colour.
-  ///
-  /// In en, this message translates to:
-  /// **'How should it *sound*?'**
-  String get create_reason_sound_title;
 
   /// No description provided for @create_reason_sound_semantics.
   ///
@@ -549,7 +501,7 @@ abstract class AppLocalizations {
   /// No description provided for @create_reason_length_30_note.
   ///
   /// In en, this message translates to:
-  /// **'Quick and to the point.'**
+  /// **'A line to get you upright.'**
   String get create_reason_length_30_note;
 
   /// No description provided for @create_reason_length_45.
@@ -618,12 +570,6 @@ abstract class AppLocalizations {
   /// **'Tone'**
   String get reason_ready_tone;
 
-  /// No description provided for @reason_ready_length.
-  ///
-  /// In en, this message translates to:
-  /// **'Length'**
-  String get reason_ready_length;
-
   /// No description provided for @reason_ready_use_with_alarm.
   ///
   /// In en, this message translates to:
@@ -671,12 +617,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saving…'**
   String get common_saving;
-
-  /// Heading of the fourth Create Reason step. Words between stars are drawn in the brand colour.
-  ///
-  /// In en, this message translates to:
-  /// **'Who should *say it*?'**
-  String get create_reason_voice_title;
 
   /// No description provided for @voice_play.
   ///
@@ -1089,7 +1029,7 @@ abstract class AppLocalizations {
   /// No description provided for @reason_detail_about.
   ///
   /// In en, this message translates to:
-  /// **'What it’s about'**
+  /// **'What it\'s about'**
   String get reason_detail_about;
 
   /// No description provided for @reason_detail_speaks.
@@ -1151,6 +1091,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} · {seconds}s'**
   String reason_detail_length_value(String name, int seconds);
+
+  /// No description provided for @reason_detail_use_length.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {name} · {seconds} sec'**
+  String reason_detail_use_length(String name, int seconds);
 
   /// A row of the reason screen for screen readers.
   ///
@@ -1252,41 +1198,11 @@ abstract class AppLocalizations {
   /// **'A little more, if you can.'**
   String get reason_detail_why_short;
 
-  /// No description provided for @reason_detail_tone_sheet.
-  ///
-  /// In en, this message translates to:
-  /// **'How should it talk to you?'**
-  String get reason_detail_tone_sheet;
-
-  /// No description provided for @reason_detail_keep_tone.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep This Tone'**
-  String get reason_detail_keep_tone;
-
-  /// No description provided for @reason_detail_voice_sheet.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose a voice'**
-  String get reason_detail_voice_sheet;
-
-  /// No description provided for @reason_detail_keep_voice.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep This Voice'**
-  String get reason_detail_keep_voice;
-
   /// No description provided for @reason_detail_length_sheet.
   ///
   /// In en, this message translates to:
   /// **'How long should it speak?'**
   String get reason_detail_length_sheet;
-
-  /// No description provided for @reason_detail_keep_length.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep This Length'**
-  String get reason_detail_keep_length;
 
   /// No description provided for @reason_detail_more.
   ///
@@ -1717,7 +1633,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{used} of {total}'**
-  String my_alarms_slot_meter_used(int used, int total);
+  String slot_meter_used(int used, int total);
 
   /// No description provided for @my_alarms_next_ring.
   ///
@@ -2816,6 +2732,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Slide to stop'**
   String get onboarding_slide_to_stop;
+
+  /// No description provided for @journey_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Journey'**
+  String get journey_title;
+
+  /// No description provided for @journey_view_history.
+  ///
+  /// In en, this message translates to:
+  /// **'View history'**
+  String get journey_view_history;
+
+  /// No description provided for @journey_first_update.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first update'**
+  String get journey_first_update;
+
+  /// No description provided for @journey_add_update.
+  ///
+  /// In en, this message translates to:
+  /// **'Add update'**
+  String get journey_add_update;
+
+  /// No description provided for @journey_latest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest update · {date}'**
+  String journey_latest(String date);
+
+  /// No description provided for @journey_empty_question.
+  ///
+  /// In en, this message translates to:
+  /// **'What’s changed since you set this goal?'**
+  String get journey_empty_question;
+
+  /// No description provided for @journey_began.
+  ///
+  /// In en, this message translates to:
+  /// **'Your journey began on {date}.'**
+  String journey_began(String date);
+
+  /// No description provided for @journey_today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get journey_today;
+
+  /// No description provided for @journey_yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get journey_yesterday;
+
+  /// No description provided for @journey_item_semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}: {text}. Edit.'**
+  String journey_item_semantics(String day, String text);
+
+  /// No description provided for @update_sheet_new.
+  ///
+  /// In en, this message translates to:
+  /// **'What’s changed?'**
+  String get update_sheet_new;
+
+  /// No description provided for @update_sheet_edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit update'**
+  String get update_sheet_edit;
+
+  /// No description provided for @update_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Something you achieved, learned, or struggled with…'**
+  String get update_hint;
+
+  /// No description provided for @update_feel.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you feel?'**
+  String get update_feel;
+
+  /// No description provided for @update_save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get update_save;
+
+  /// No description provided for @update_delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete update'**
+  String get update_delete;
+
+  /// No description provided for @update_delete_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this update?'**
+  String get update_delete_title;
+
+  /// No description provided for @update_delete_message.
+  ///
+  /// In en, this message translates to:
+  /// **'It will be removed from Your Journey.'**
+  String get update_delete_message;
+
+  /// No description provided for @journey_save_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t save your update. Check your connection and try again.'**
+  String get journey_save_failed;
+
+  /// No description provided for @journey_delete_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t delete this update. Check your connection and try again.'**
+  String get journey_delete_failed;
+
+  /// No description provided for @reason_delete_updates.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Its update will be deleted too.} other{Its {count} updates will be deleted too.}}'**
+  String reason_delete_updates(int count);
 }
 
 class _AppLocalizationsDelegate

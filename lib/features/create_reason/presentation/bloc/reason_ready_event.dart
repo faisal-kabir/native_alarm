@@ -7,15 +7,17 @@ abstract class ReasonReadyEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-/// The ready screen opened for the saved reason [id], named [name].
+/// The ready screen opened for the saved reason [id], named [name]. [forAlarm]:
+/// opened from a half-made alarm (one button, back to it).
 class ReasonReadyStartedEvent extends ReasonReadyEvent {
   final int id;
   final String name;
+  final bool forAlarm;
 
-  const ReasonReadyStartedEvent(this.id, this.name);
+  const ReasonReadyStartedEvent(this.id, this.name, {this.forAlarm = false});
 
   @override
-  List<Object?> get props => [id, name];
+  List<Object?> get props => [id, name, forAlarm];
 }
 
 /// The user gave the reason a new (trimmed, non-empty, different) name.

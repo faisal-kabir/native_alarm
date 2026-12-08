@@ -6,6 +6,8 @@ import 'package:injectable/injectable.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failures.dart';
 import '../../../goal_topic/domain/goal_topic_search.dart';
+import '../../../goal_update/data/models/goal_update_model.dart';
+import '../../../goal_update/domain/entities/goal_update.dart';
 import '../../domain/entities/new_reason.dart';
 import '../../domain/entities/reason.dart';
 import '../../domain/entities/reason_draft.dart';
@@ -107,6 +109,19 @@ class ReasonRepositoryImpl implements ReasonRepository {
       _write(
         () => remoteDataSource.updateReason(id, reasonDraftColumns(draft)),
       );
+
+  @override
+  Future<Either<Failure, Reason>> changeUpdates(
+    int id,
+    List<GoalUpdate> Function(List<GoalUpdate> saved) change,
+  ) => _write(() async {
+    final saved = await localDataSource.getReason(id);
+    if (saved == null) throw const ServerException('Goal not found');
+    final next = change(saved.toEntity().updates);
+    return remoteDataSource.updateReason(id, {
+      'updates': [for (final u in next) goalUpdateToJson(u)],
+    });
+  });
 
   @override
   Future<Either<Failure, Unit>> deleteReason(int id) => _oneAtATime(() async {

@@ -7,6 +7,8 @@ abstract class RouteNames {
   static const reasonReadyPath = '/reasonReady';
   static const reasonDetail = 'reasonDetail';
   static const reasonDetailPath = '/reasonDetail';
+  static const journey = 'journey';
+  static const journeyPath = '/journey';
   static const createAlarm = 'createAlarm';
   static const createAlarmPath = '/createAlarm';
   static const profile = 'profile';

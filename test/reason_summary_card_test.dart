@@ -63,12 +63,12 @@ void main() {
     expect(find.text('Getting fit'), findsOneWidget);
     expect(find.text('Run a 5K by spring'), findsOneWidget);
     expect(find.text('I want energy for the people I love'), findsOneWidget);
-    for (final text in ['Voice', 'Tone', 'Length']) {
+    for (final text in ['Voice', 'Tone']) {
       expect(label(text), findsOneWidget);
     }
+    expect(label('Length'), findsNothing);
     expect(find.text('Astra'), findsOneWidget);
     expect(find.text('Focused'), findsOneWidget);
-    expect(find.text('45 sec'), findsOneWidget);
   });
 
   testWidgets('no "Why" when there is none', (tester) async {
@@ -78,15 +78,16 @@ void main() {
     expect(label('Goal'), findsOneWidget);
   });
 
-  testWidgets('the choices sit in three equal columns', (tester) async {
+  testWidgets('the choices sit in two equal columns', (tester) async {
     await tester.pumpWidget(host(testReason(tone: 'Focused')));
     await tester.pumpAndSettle();
-    final card = tester.getSize(find.byType(ReasonSummaryCard)).width;
+    final card = tester.getTopLeft(find.byType(ReasonSummaryCard)).dx;
+    final width = tester.getSize(find.byType(ReasonSummaryCard)).width;
     final voice = tester.getTopLeft(label('Voice')).dx;
     final tone = tester.getTopLeft(label('Tone')).dx;
-    final length = tester.getTopLeft(label('Length')).dx;
-    // Tone and length are plain cells, so their labels are one column apart.
-    expect(length - tone, closeTo(card / 3, 2));
+    // Tone is a plain cell: its label starts just past half-way across.
+    expect(tone - card, greaterThan(width / 2));
+    expect(tone - card, lessThan(width / 2 + 30));
     expect(voice, lessThan(tone));
   });
 

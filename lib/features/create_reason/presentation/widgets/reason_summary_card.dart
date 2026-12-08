@@ -13,8 +13,8 @@ import '../../../voice/presentation/widgets/voice_avatar.dart';
 /// lines in the order of the three questions, each under its own label and at one size
 /// (the labels do the ranking): "Wake up for" (the name, any widget: a plain text, or a
 /// `ReasonNameField` to rename it in place), "Goal", and "Why" (left out when there is
-/// none, quieter). Under a hairline, the three choices made on the way in three equal
-/// columns: voice (with its face), tone, length.
+/// none, in regular weight). Under a hairline, the two choices made on the way in two
+/// equal columns: voice (with its face) and tone.
 ///
 /// [timeline] (with [total], its length in seconds, and [delay], when the card starts)
 /// makes it arrive the way a receipt prints: the card rises in over 0.7 s, then its
@@ -84,7 +84,7 @@ class ReasonSummaryCard extends StatelessWidget {
           6,
           _Line(
             label: strings.reason_ready_why,
-            child: _LineText(why, maxLines: 2, quiet: true),
+            child: _LineText(why, maxLines: 2, regular: true),
           ),
         ),
     ];
@@ -125,15 +125,6 @@ class ReasonSummaryCard extends StatelessWidget {
               child: _Choice(
                 label: strings.reason_ready_tone,
                 value: reason.toneTitle,
-              ),
-            ),
-          ),
-          Expanded(
-            child: _Cell(
-              divided: true,
-              child: _Choice(
-                label: strings.reason_ready_length,
-                value: strings.seconds_short(reason.lengthSeconds),
               ),
             ),
           ),
@@ -196,14 +187,13 @@ class _Line extends StatelessWidget {
   }
 }
 
-/// A line of the card: 17, semibold (the quiet one regular and softer), at most
-/// [maxLines] long.
+/// A line of the card: 17, semibold (or [regular]), at most [maxLines] long.
 class _LineText extends StatelessWidget {
-  const _LineText(this.text, {required this.maxLines, this.quiet = false});
+  const _LineText(this.text, {required this.maxLines, this.regular = false});
 
   final String text;
   final int maxLines;
-  final bool quiet;
+  final bool regular;
 
   @override
   Widget build(BuildContext context) {
@@ -217,15 +207,15 @@ class _LineText extends StatelessWidget {
           fontSize: 17.spMin,
           height: 1.32,
           letterSpacing: -0.2,
-          fontWeight: quiet ? Dimension.textRegular : Dimension.textSemiBold,
-          color: quiet ? AppColor.textSecondary : AppColor.textColor,
+          fontWeight: regular ? Dimension.textRegular : Dimension.textSemiBold,
+          color: AppColor.textColor,
         ),
       ),
     );
   }
 }
 
-/// One of the three equal columns under the hairline.
+/// One of the two equal columns under the hairline.
 class _Cell extends StatelessWidget {
   const _Cell({required this.child, this.divided = false});
 

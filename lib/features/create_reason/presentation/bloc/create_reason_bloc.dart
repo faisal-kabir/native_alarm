@@ -14,6 +14,7 @@ import '../../../reasons/domain/entities/new_reason.dart';
 import '../../../reasons/domain/entities/reason_draft.dart';
 import '../../../reasons/domain/usecases/create_reason_usecase.dart';
 import '../../../reasons/domain/usecases/update_reason_usecase.dart';
+import '../../../sound/domain/entities/sound_type.dart';
 import '../../../sound/domain/usecases/get_sound_types_usecase.dart';
 import '../../../voice/domain/entities/voice.dart';
 import '../../../voice/domain/usecases/refresh_voices_usecase.dart';
@@ -64,18 +65,10 @@ class CreateReasonBloc extends Bloc<CreateReasonEvent, CreateReasonState> {
       if (!state.soundTypes.any((s) => s.id == event.soundId)) return;
       emit(state.copyWith(selectedSoundId: () => event.soundId));
     });
-    on<LengthSelectedEvent>((event, emit) {
-      if (AppConstant.reasonLengthsSeconds.contains(event.seconds)) {
-        emit(state.copyWith(lengthSeconds: event.seconds));
-      }
-    });
     on<VoiceSelectedEvent>((event, emit) {
       if (!state.voices.any((v) => v.id == event.voiceId)) return;
       emit(state.copyWith(selectedVoiceId: () => event.voiceId));
     });
-    on<DictationChangedEvent>(
-      (event, emit) => emit(state.copyWith(dictating: event.listening)),
-    );
     on<NextStepEvent>(_onNextStep);
     on<PreviousStepEvent>(_onPreviousStep);
   }
@@ -227,7 +220,7 @@ class CreateReasonBloc extends Bloc<CreateReasonEvent, CreateReasonState> {
     CreateReasonSubmittedEvent event,
     Emitter<CreateReasonState> emit,
   ) async {
-    final voiceId = state.selectedVoiceId;
+    final voiceId = state.selectedVoice?.id;
     final sound = state.selectedSound;
     final topic = state.topic;
     if (!state.answer.ready ||
@@ -245,7 +238,7 @@ class CreateReasonBloc extends Bloc<CreateReasonEvent, CreateReasonState> {
       why: state.matter.trim(),
       soundTypeId: sound.id,
       voiceId: voiceId,
-      lengthSeconds: state.lengthSeconds,
+      lengthSeconds: AppConstant.defaultReasonLengthSeconds,
       obstacle: event.obstacle,
     );
     // Saved once already (the onboarding's "Tweak it"): the same goal changes.
@@ -273,7 +266,7 @@ class CreateReasonBloc extends Bloc<CreateReasonEvent, CreateReasonState> {
     result.fold(
       (failure) => emit(state.copyWith(soundTypesStatus: LoadStatus.failed)),
       (sounds) {
-        // The first sound is chosen until the user picks one.
+        // The server's default tone is chosen until the user picks one.
         final keep = sounds.any((s) => s.id == state.selectedSoundId);
         emit(
           state.copyWith(
@@ -281,7 +274,7 @@ class CreateReasonBloc extends Bloc<CreateReasonEvent, CreateReasonState> {
             soundTypesStatus: LoadStatus.loaded,
             selectedSoundId: keep
                 ? null
-                : () => sounds.isEmpty ? null : sounds.first.id,
+                : () => SoundType.defaultOf(sounds)?.id,
           ),
         );
       },

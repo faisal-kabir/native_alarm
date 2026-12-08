@@ -233,8 +233,11 @@ class $AssetsIconsPageGen {
   /// File path: assets/icons/page/plus.svg
   SvgGenImage get plus => const SvgGenImage('assets/icons/page/plus.svg');
 
+  /// File path: assets/icons/page/search.svg
+  SvgGenImage get search => const SvgGenImage('assets/icons/page/search.svg');
+
   /// List of all assets
-  List<SvgGenImage> get values => [chevron, plus];
+  List<SvgGenImage> get values => [chevron, plus, search];
 }
 
 class $AssetsIconsSettingsGen {

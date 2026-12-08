@@ -71,6 +71,15 @@ import 'package:eala/features/goal_topic/domain/repositories/goal_topic_reposito
 import 'package:eala/features/goal_topic/domain/usecases/refresh_goal_topics_usecase.dart';
 import 'package:eala/features/goal_topic/domain/usecases/watch_general_whys_usecase.dart';
 import 'package:eala/features/goal_topic/domain/usecases/watch_goal_topics_usecase.dart';
+import 'package:eala/features/goal_update/domain/entities/feeling.dart';
+import 'package:eala/features/goal_update/domain/entities/goal_update.dart';
+import 'package:eala/features/goal_update/domain/repositories/goal_update_repository.dart';
+import 'package:eala/features/goal_update/domain/usecases/add_goal_update_usecase.dart';
+import 'package:eala/features/goal_update/domain/usecases/delete_goal_update_usecase.dart';
+import 'package:eala/features/goal_update/domain/usecases/edit_goal_update_usecase.dart';
+import 'package:eala/features/goal_update/domain/usecases/refresh_feelings_usecase.dart';
+import 'package:eala/features/goal_update/domain/usecases/watch_feelings_usecase.dart';
+import 'package:eala/features/goal_update/presentation/bloc/goal_updates_bloc.dart';
 import 'package:eala/features/reasons/domain/entities/reason.dart';
 import 'package:eala/features/reasons/domain/repositories/reason_repository.dart';
 import 'package:eala/features/reasons/domain/entities/new_reason.dart';
@@ -447,6 +456,105 @@ class FakeReasonRepository implements ReasonRepository {
     _put(saved);
     return Right(saved);
   }
+
+  @override
+  Future<Either<Failure, Reason>> changeUpdates(
+    int id,
+    List<GoalUpdate> Function(List<GoalUpdate> saved) change,
+  ) async {
+    if (offline) return const Left(ServerFailure('offline'));
+    final r = _find(reasons, (r) => r.id == id);
+    if (r == null) return const Left(ServerFailure('Goal not found'));
+    final saved = Reason(
+      id: r.id,
+      name: r.name,
+      purpose: r.purpose,
+      why: r.why,
+      lengthSeconds: r.lengthSeconds,
+      topic: r.topic,
+      focus: r.focus,
+      areaId: r.areaId,
+      area: r.area,
+      soundTypeId: r.soundTypeId,
+      sound: r.sound,
+      voiceId: r.voiceId,
+      voice: r.voice,
+      createdAt: r.createdAt,
+      alarmId: r.alarmId,
+      obstacle: r.obstacle,
+      updates: change(r.updates),
+    );
+    _put(saved);
+    return Right(saved);
+  }
+}
+
+/// In-memory [GoalUpdateRepository]: [feelings] as saved; the updates are written
+/// into the goal through [reasons] (`Reason.updates`), as the real one does.
+class FakeGoalUpdateRepository implements GoalUpdateRepository {
+  FakeGoalUpdateRepository(this.reasons, [this.feelings = const []]);
+
+  final ReasonRepository reasons;
+  final List<Feeling> feelings;
+  int _next = 0;
+
+  @override
+  Stream<Either<Failure, List<Feeling>>> watchFeelings() =>
+      Stream.value(Right(feelings));
+
+  @override
+  Future<Either<Failure, Unit>> refreshFeelings() async => const Right(unit);
+
+  @override
+  Future<Either<Failure, GoalUpdate>> addUpdate(
+    int reasonId,
+    GoalUpdateDraft draft,
+  ) async {
+    final added = GoalUpdate(
+      id: 'u${_next++}',
+      text: draft.text,
+      feelingId: draft.feelingId,
+      createdAt: DateTime.now(),
+    );
+    final result = await reasons.changeUpdates(reasonId, (u) => [added, ...u]);
+    return result.map((_) => added);
+  }
+
+  @override
+  Future<Either<Failure, GoalUpdate>> editUpdate(
+    int reasonId,
+    String id,
+    GoalUpdateDraft draft,
+  ) async {
+    GoalUpdate? edited;
+    final result = await reasons.changeUpdates(reasonId, (list) => [
+      for (final u in list)
+        if (u.id == id)
+          edited = GoalUpdate(
+            id: u.id,
+            text: draft.text,
+            feelingId: draft.feelingId,
+            createdAt: u.createdAt,
+          )
+        else
+          u,
+    ]);
+    return result.fold(Left.new, (_) {
+      final done = edited;
+      return done == null
+          ? const Left(CacheFailure('Update not found'))
+          : Right(done);
+    });
+  }
+
+  @override
+  Future<Either<Failure, Unit>> deleteUpdate(int reasonId, String id) async {
+    final result = await reasons.changeUpdates(reasonId, (list) => [
+      for (final u in list)
+        if (u.id != id) u,
+    ]);
+    return result.map((_) => unit);
+  }
 }
 
 /// In-memory [AreaOfLifeRepository]. [saved] is what is "on the device"; a refresh
@@ -785,7 +893,10 @@ Future<void> registerFakeAlarmDependencies(
     ),
   );
   instance.registerFactory<ReasonReadyBloc>(
-    () => ReasonReadyBloc(RenameReasonUseCase(reasons)),
+    () => ReasonReadyBloc(
+      RenameReasonUseCase(reasons),
+      WatchAlarmsUseCase(repository),
+    ),
   );
   instance.registerFactoryParam<ReasonDetailBloc, Reason?, dynamic>((
     reason,
@@ -818,6 +929,22 @@ Future<void> registerFakeAlarmDependencies(
       RefreshVoicesUseCase(voices),
       GetSoundTypesUseCase(sound),
       reason,
+    );
+  });
+  instance.registerFactoryParam<GoalUpdatesBloc, int?, dynamic>((
+    reasonId,
+    _,
+  ) {
+    final updates = FakeGoalUpdateRepository(reasons);
+    return GoalUpdatesBloc(
+      WatchReasonUseCase(reasons),
+      RefreshReasonsUseCase(reasons),
+      WatchFeelingsUseCase(updates),
+      RefreshFeelingsUseCase(updates),
+      AddGoalUpdateUseCase(updates),
+      EditGoalUpdateUseCase(updates),
+      DeleteGoalUpdateUseCase(updates),
+      reasonId,
     );
   });
   instance.registerFactory<CreateReasonBloc>(() {

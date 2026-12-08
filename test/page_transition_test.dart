@@ -26,13 +26,13 @@ void main() {
 
         // Half-way in: the new page is still right of its place.
         final enteringX = tester
-            .getTopLeft(find.textContaining('wake up for'))
+            .getTopLeft(find.textContaining('goal about', findRichText: true))
             .dx;
         expect(enteringX, greaterThan(screenWidth * 0.2));
 
         await tester.pumpAndSettle();
         final restingX = tester
-            .getTopLeft(find.textContaining('wake up for'))
+            .getTopLeft(find.textContaining('goal about', findRichText: true))
             .dx;
         expect(restingX, lessThan(enteringX));
 
@@ -41,12 +41,12 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 120));
         final leavingX = tester
-            .getTopLeft(find.textContaining('wake up for'))
+            .getTopLeft(find.textContaining('goal about', findRichText: true))
             .dx;
         expect(leavingX, greaterThan(restingX));
 
         await tester.pumpAndSettle();
-        expect(find.textContaining('wake up for'), findsNothing);
+        expect(find.textContaining('goal about', findRichText: true), findsNothing);
         debugDefaultTargetPlatformOverride = null;
       },
     );

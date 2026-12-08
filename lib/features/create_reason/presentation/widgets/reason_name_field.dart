@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/constants/app_constant.dart';
 import '../../../../core/theme/app_color.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/dimension.dart';
 import '../../../../core/widgets/app_svg_icon.dart';
 import '../../../../core/widgets/spring_in.dart';
@@ -122,14 +123,15 @@ class _ReasonNameFieldState extends State<ReasonNameField> {
   Widget build(BuildContext context) {
     final strings = appLanguage(context);
     final large = widget.large;
-    final fontSize = (large ? 34 : 17).spMin;
+    final fontSize = (large ? 28 : 17).spMin;
     final style = large
         ? appTheme(context).textTheme.headlineLarge!.copyWith(
             fontSize: fontSize,
-            height: 40.8 / 34,
-            letterSpacing: 0.3,
-            color: AppColor.titleColor,
-          )
+            fontWeight: Dimension.textMedium,
+            height: 1.12,
+            letterSpacing: -0.2,
+            color: AppColor.textColor,
+          ).inter
         : appTheme(context).textTheme.titleMedium!.copyWith(
             fontSize: fontSize,
             height: 20 / 17,
@@ -153,6 +155,10 @@ class _ReasonNameFieldState extends State<ReasonNameField> {
               child: _input(style),
             );
             return Row(
+              // A large name wraps; its chip stays by the first line.
+              crossAxisAlignment: large
+                  ? CrossAxisAlignment.start
+                  : CrossAxisAlignment.center,
               mainAxisSize: large ? MainAxisSize.max : MainAxisSize.min,
               children: [
                 if (large)
@@ -200,7 +206,8 @@ class _ReasonNameFieldState extends State<ReasonNameField> {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       curve: Curves.ease,
-      height: (widget.large ? 43.8 : 23).h,
+      // A large name takes the lines it needs.
+      height: widget.large ? null : 23.h,
       padding: REdgeInsets.symmetric(vertical: 1),
       decoration: BoxDecoration(
         border: Border(
@@ -228,18 +235,23 @@ class _ReasonNameFieldState extends State<ReasonNameField> {
                 IgnorePointer(
                   child: Text(
                     _c.text,
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.ellipsis,
+                    maxLines: widget.large ? null : 1,
+                    softWrap: widget.large,
+                    overflow: widget.large ? null : TextOverflow.ellipsis,
                     style: style,
                   ),
                 ),
               TextField(
                 controller: _c,
                 focusNode: _focus,
-                maxLines: 1,
+                maxLines: widget.large ? null : 1,
                 textInputAction: TextInputAction.done,
                 inputFormatters: [
+                  // A pasted line break becomes a space.
+                  FilteringTextInputFormatter.deny(
+                    RegExp(r'[\r\n]+'),
+                    replacementString: ' ',
+                  ),
                   LengthLimitingTextInputFormatter(
                     AppConstant.reasonNameMaxLength,
                   ),

@@ -5,17 +5,22 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../gen/assets.gen.dart';
 import '../../main.dart';
 import '../theme/app_color.dart';
+import '../theme/app_theme.dart';
 import '../theme/dimension.dart';
 import 'app_svg_icon.dart';
 
 /// A rounded card holding [ListGroupRow]s split by hairlines (Settings, a reason's
 /// screen). Inside a sheet it is `AppColor.surfaceSecondary` with radius 14.
+///
+/// [edged] is the newer flat card (a goal's screen): `cardDeep` with a `cardEdge` rim,
+/// and its rows in Inter with the solid greys and smaller glyphs.
 class ListGroup extends StatelessWidget {
   const ListGroup({
     super.key,
     required this.children,
     this.color = AppColor.cardColor,
     this.radius = 22,
+    this.edged = false,
   });
 
   final List<Widget> children;
@@ -23,28 +28,51 @@ class ListGroup extends StatelessWidget {
 
   /// Corner radius before scaling (`.r` is applied here).
   final double radius;
+  final bool edged;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: color,
-      borderRadius: BorderRadius.circular(radius.r),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          for (var i = 0; i < children.length; i++) ...[
-            if (i > 0)
-              const Divider(
-                height: 0.5,
-                thickness: 0.5,
-                color: AppColor.divider,
-              ),
-            children[i],
-          ],
+    final column = Column(
+      children: [
+        for (var i = 0; i < children.length; i++) ...[
+          if (i > 0)
+            Divider(
+              height: 0.5,
+              thickness: 0.5,
+              color: edged ? AppColor.hairline : AppColor.divider,
+            ),
+          children[i],
         ],
+      ],
+    );
+    return Material(
+      color: edged ? AppColor.cardDeep : color,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(radius.r),
+        side: edged
+            ? const BorderSide(color: AppColor.cardEdge)
+            : BorderSide.none,
       ),
+      clipBehavior: Clip.antiAlias,
+      child: edged
+          // Inside the rim, so a pressed row does not paint over it.
+          ? _EdgedRows(
+              child: Padding(padding: const EdgeInsets.all(1), child: column),
+            )
+          : column,
     );
   }
+}
+
+/// Tells the rows they sit in an edged [ListGroup].
+class _EdgedRows extends InheritedWidget {
+  const _EdgedRows({required super.child});
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_EdgedRows>() != null;
+
+  @override
+  bool updateShouldNotify(_EdgedRows oldWidget) => false;
 }
 
 /// A line under a [ListGroup] saying what its rows mean ("These settings don't affect
@@ -115,10 +143,13 @@ class ListGroupRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = appTheme(context).textTheme;
+    final edged = _EdgedRows.of(context);
+    final quiet = edged ? AppColor.textGrey : AppColor.textSecondary;
     // Row text is the 17 role without its bold weight.
-    final rowText = textTheme.titleMedium!.copyWith(
+    var rowText = textTheme.titleMedium!.copyWith(
       fontWeight: Dimension.textRegular,
     );
+    if (edged) rowText = rowText.copyWith(letterSpacing: -0.2).inter;
     final labelText = Text(
       label,
       maxLines: 1,
@@ -139,10 +170,8 @@ class ListGroupRow extends StatelessWidget {
             leading ??
                 AppSvgIcon(
                   icon!,
-                  size: 22.r,
-                  color: danger
-                      ? AppColor.danger
-                      : iconColor ?? tint ?? AppColor.textSecondary,
+                  size: edged ? 20.r : 22.r,
+                  color: danger ? AppColor.danger : iconColor ?? tint ?? quiet,
                 ),
             SizedBox(width: 12.w),
             if (value == null)
@@ -151,7 +180,7 @@ class ListGroupRow extends StatelessWidget {
               // The label keeps its words (up to half the row); a long value gives
               // way and ends in "…".
               if (sentence)
-                SizedBox(width: 42.w, child: labelText)
+                SizedBox(width: edged ? 44.w : 42.w, child: labelText)
               else
                 ConstrainedBox(
                   constraints: BoxConstraints(maxWidth: (1.sw - 48.w) * 0.5),
@@ -162,9 +191,7 @@ class ListGroupRow extends StatelessWidget {
                 child: AnimatedDefaultTextStyle(
                   duration: const Duration(milliseconds: 300),
                   style: rowText.copyWith(
-                    color: highlight
-                        ? AppColor.primary
-                        : AppColor.textSecondary,
+                    color: highlight ? AppColor.primary : quiet,
                   ),
                   child: Text(
                     value!,
@@ -180,8 +207,10 @@ class ListGroupRow extends StatelessWidget {
               SizedBox(width: 12.w),
               AppSvgIcon(
                 Assets.icons.page.chevron,
-                size: 19.r,
-                color: tint?.withValues(alpha: 0.7) ?? AppColor.textMuted,
+                size: edged ? 17.r : 19.r,
+                color:
+                    tint?.withValues(alpha: 0.7) ??
+                    (edged ? AppColor.textGreyDim : AppColor.textMuted),
               ),
             ],
           ],

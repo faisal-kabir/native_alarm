@@ -20,7 +20,8 @@ final class PreviewClip {
 
 /// One preview at a time on the app's [SamplePlayer], wherever it was started:
 /// from its URL (or a file on the device), cut at the clip's length. [owner] is the
-/// clip playing; [progress] runs 0…1 for it and is 0 for every other clip.
+/// clip playing; [progress] runs 0…1 for it and is 0 for every other clip. It owns
+/// the [SamplePlayer] it is given and disposes it with itself.
 class PreviewPlayer extends ChangeNotifier {
   PreviewPlayer(this._player) {
     _done = _player.onComplete.listen((_) => stop());
@@ -88,7 +89,7 @@ class PreviewPlayer extends ChangeNotifier {
   void dispose() {
     _clock?.cancel();
     _done.cancel();
-    _player.stop();
+    _player.dispose();
     _progress.dispose();
     super.dispose();
   }

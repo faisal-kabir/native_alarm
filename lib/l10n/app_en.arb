@@ -43,9 +43,9 @@
   "message_status_ready": "Ready",
   "message_tap_to_play": "Tap to play message",
   "my_alarms_your_alarms": "Your alarms",
-  "my_alarms_slot_meter_label": "Up to {count}",
-  "@my_alarms_slot_meter_label": {
-    "description": "Alarm limit shown beside the slot pills.",
+  "slot_meter_label": "Up to {count}",
+  "@slot_meter_label": {
+    "description": "The limit shown beside the slot pills (alarms, goals).",
     "placeholders": {
       "count": {
         "type": "int"
@@ -66,6 +66,41 @@
   "my_alarms_add_first_alarm_subtitle": "Pick a time and a goal.",
   "my_alarms_add_alarm": "Add alarm",
   "reasons_title": "My Goals",
+  "reasons_all_goals": "All goals",
+  "reasons_slot_meter_semantics": "Up to {count} goals",
+  "@reasons_slot_meter_semantics": {
+    "description": "Screen reader label of the goals slot meter.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reasons_guide_title": "How goals work",
+  "reasons_guide_message": "A goal is what you want, and why. It’s what you wake up to.\nSave up to {goals} goals. Up to {alarms} can be on alarms.\nHave {goals}? Delete one to add a new one.",
+  "@reasons_guide_message": {
+    "description": "The goals slot meter's explanation.",
+    "placeholders": {
+      "goals": {
+        "type": "int"
+      },
+      "alarms": {
+        "type": "int"
+      }
+    }
+  },
+  "reasons_full_title": "You have {count} goals",
+  "@reasons_full_title": {
+    "description": "New Goal tapped with every goal place taken.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reasons_full_message": "That’s the most you can save. Delete one to add a new one.\nOpen a goal, tap ••• and choose Delete.",
+  "common_got_it": "Got it",
+  "reason_ready_done": "Done",
   "reasons_add_first_title": "Add your first Goal",
   "reasons_add_first_subtitle": "The why behind your day.",
   "reasons_add_label": "New Goal",
@@ -99,66 +134,27 @@
       }
     }
   },
-  "create_reason_area_title": "What do you want\nto *wake up for*?",
+  "create_reason_area_title": "What's your goal *about?*",
   "@create_reason_area_title": {
     "description": "Heading of the first Create Reason step. Words between stars are drawn in the brand colour."
   },
   "common_list_error": "Couldn’t load the list. Check your connection and try again.",
   "common_list_empty": "Nothing to choose from yet.",
-  "create_reason_topic_semantics": "What you wake up for, in a few words",
-  "create_reason_topic_chips": "Or pick one",
+  "create_reason_topic_semantics": "Search or type your own",
   "create_reason_topic_more": "More",
-  "create_reason_topic_more_semantics": "Show more",
   "create_reason_topic_clear": "Clear",
-  "create_reason_topic_left": "{count} left",
-  "@create_reason_topic_left": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "create_reason_topic_example_1": "My garden",
-  "create_reason_topic_example_2": "My dog",
-  "create_reason_topic_example_3": "Painting",
-  "create_reason_topic_example_4": "Coaching kids",
-  "create_reason_topic_example_5": "Volunteering",
-  "create_reason_topic_example_6": "Surfing",
-  "create_reason_purpose_title": "What are you\n*working toward*?",
-  "@create_reason_purpose_title": {
-    "description": "Heading of the second Create Reason step. Words between stars are drawn in the brand colour."
-  },
   "create_reason_purpose_hint": "In your own words",
   "create_reason_suggestions_label": "Or start from one of these",
   "suggestions_more_ideas": "More ideas",
   "suggestions_more_ideas_semantics": "Show more ideas",
   "suggestions_load_failed": "Couldn’t load ideas.",
-  "create_reason_matter_title": "Why does it\n*matter to you*?",
-  "@create_reason_matter_title": {
-    "description": "Heading of the optional third Create Reason step. Words between stars are drawn in the brand colour."
-  },
-  "create_reason_matter_for": "For",
   "create_reason_matter_hint": "This matters to me because…",
-  "create_reason_matter_too_short": "A few more words, or clear it to skip.",
-  "common_optional": "Optional",
   "common_skip_for_now": "Skip for now",
-  "quoted_text": "“{text}”",
-  "@quoted_text": {
-    "placeholders": {
-      "text": {
-        "type": "String"
-      }
-    }
-  },
-  "create_reason_sound_title": "How should it *sound*?",
-  "@create_reason_sound_title": {
-    "description": "Heading of the last Create Reason step. Words between stars are drawn in the brand colour."
-  },
   "create_reason_sound_semantics": "Sound",
   "create_reason_example": "Example",
   "create_reason_length": "Length",
   "create_reason_length_30": "Short",
-  "create_reason_length_30_note": "Quick and to the point.",
+  "create_reason_length_30_note": "A line to get you upright.",
   "create_reason_length_45": "Standard",
   "create_reason_length_45_note": "A full thought, not a ramble.",
   "create_reason_create": "Create Goal",
@@ -180,7 +176,6 @@
   "reason_ready_why": "Why",
   "reason_ready_voice": "Voice",
   "reason_ready_tone": "Tone",
-  "reason_ready_length": "Length",
   "reason_ready_use_with_alarm": "Use with alarm",
   "reason_ready_save_for_later": "Save for later",
   "reason_name_hint": "Name this goal",
@@ -189,10 +184,6 @@
   "reason_save_failed": "Couldn’t save your goal. Check your connection and try again.",
   "reason_rename_failed": "Couldn’t rename it. Check your connection and try again.",
   "common_saving": "Saving…",
-  "create_reason_voice_title": "Who should *say it*?",
-  "@create_reason_voice_title": {
-    "description": "Heading of the fourth Create Reason step. Words between stars are drawn in the brand colour."
-  },
   "voice_play": "Hear {name}",
   "@voice_play": {
     "placeholders": {
@@ -329,7 +320,7 @@
     }
   },
   "reason_detail_back": "Goals",
-  "reason_detail_about": "What it’s about",
+  "reason_detail_about": "What it's about",
   "reason_detail_speaks": "How it speaks",
   "reason_detail_alarm": "Alarm",
   "reason_detail_no_alarm": "Not in an alarm yet.",
@@ -341,6 +332,17 @@
   "reason_detail_length": "Length",
   "reason_detail_length_value": "{name} · {seconds}s",
   "@reason_detail_length_value": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "reason_detail_use_length": "Use {name} · {seconds} sec",
+  "@reason_detail_use_length": {
     "placeholders": {
       "name": {
         "type": "String"
@@ -380,12 +382,7 @@
   "reason_detail_why_sheet": "Why does it matter to you?",
   "reason_detail_purpose_short": "A few more words, so we can write for you.",
   "reason_detail_why_short": "A little more, if you can.",
-  "reason_detail_tone_sheet": "How should it talk to you?",
-  "reason_detail_keep_tone": "Keep This Tone",
-  "reason_detail_voice_sheet": "Choose a voice",
-  "reason_detail_keep_voice": "Keep This Voice",
   "reason_detail_length_sheet": "How long should it speak?",
-  "reason_detail_keep_length": "Keep This Length",
   "reason_detail_more": "More",
   "reason_detail_connect_alarm": "Connect an alarm",
   "common_cancel": "Cancel",
@@ -577,8 +574,8 @@
   "@my_alarms_next_alarm": {
     "description": "The section title once there is an alarm."
   },
-  "my_alarms_slot_meter_used": "{used} of {total}",
-  "@my_alarms_slot_meter_used": {
+  "slot_meter_used": "{used} of {total}",
+  "@slot_meter_used": {
     "description": "Beside the slot pills once there is an alarm.",
     "placeholders": {
       "used": {
@@ -929,5 +926,57 @@
   },
   "onboarding_write_mic": "Say it out loud",
   "onboarding_hear_position": "Message position",
-  "onboarding_slide_to_stop": "Slide to stop"
+  "onboarding_slide_to_stop": "Slide to stop",
+  "journey_title": "Your Journey",
+  "journey_view_history": "View history",
+  "journey_first_update": "Add your first update",
+  "journey_add_update": "Add update",
+  "journey_latest": "Latest update · {date}",
+  "@journey_latest": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "journey_empty_question": "What’s changed since you set this goal?",
+  "journey_began": "Your journey began on {date}.",
+  "@journey_began": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "journey_today": "Today",
+  "journey_yesterday": "Yesterday",
+  "journey_item_semantics": "{day}: {text}. Edit.",
+  "@journey_item_semantics": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "update_sheet_new": "What’s changed?",
+  "update_sheet_edit": "Edit update",
+  "update_hint": "Something you achieved, learned, or struggled with…",
+  "update_feel": "How do you feel?",
+  "update_save": "Save",
+  "update_delete": "Delete update",
+  "update_delete_title": "Delete this update?",
+  "update_delete_message": "It will be removed from Your Journey.",
+  "journey_save_failed": "Couldn’t save your update. Check your connection and try again.",
+  "journey_delete_failed": "Couldn’t delete this update. Check your connection and try again.",
+  "reason_delete_updates": "{count, plural, =1{Its update will be deleted too.} other{Its {count} updates will be deleted too.}}",
+  "@reason_delete_updates": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

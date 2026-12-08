@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/audio/sample_player.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/network/media_url.dart';
-import '../../../../core/speech/dictation_controller.dart';
 import '../../../../main.dart';
 import '../../../alarm_audio/domain/entities/alarm_audio.dart';
 import '../../../create_alarm/domain/entities/alarm_draft.dart';
@@ -28,9 +27,7 @@ import '../widgets/steps/year_screen.dart';
 import '../widgets/steps/goal_screen.dart';
 import '../widgets/steps/name_screen.dart';
 import '../widgets/steps/soundtrack_screen.dart';
-import '../widgets/steps/voice_screen.dart';
 import '../widgets/steps/when_screen.dart';
-import '../widgets/steps/write_screens.dart';
 import '../widgets/steps/alarm_access_screen.dart';
 import '../widgets/steps/done_screen.dart';
 import '../widgets/steps/hear_screen.dart';
@@ -42,6 +39,7 @@ import '../bloc/onboarding_bloc.dart';
 import '../bloc/onboarding_event.dart';
 import '../bloc/onboarding_state.dart';
 import '../../domain/entities/recorded_message.dart';
+import '../widgets/goal_steps.dart';
 import '../widgets/message_player.dart';
 import '../widgets/preview_player.dart';
 import '../widgets/preview_rows.dart';
@@ -75,8 +73,12 @@ class OnboardingStepPage extends StatelessWidget {
       OnboardingStep.firstName => _Name(onBack: back, onNext: next),
       OnboardingStep.topic => _Goal(onBack: back, onNext: next),
       OnboardingStep.purpose ||
-      OnboardingStep.matter => _Write(step: step, onBack: back, onNext: next),
-      OnboardingStep.voice => _Voice(onBack: back, onNext: next),
+      OnboardingStep.matter => GoalWriteStep(
+        why: step == OnboardingStep.matter,
+        onBack: back,
+        onNext: next,
+      ),
+      OnboardingStep.voice => GoalVoiceStep(onBack: back, onNext: next),
       OnboardingStep.soundtrack => _Soundtrack(onBack: back, onNext: next),
       OnboardingStep.when => _When(onBack: back),
       OnboardingStep.writing => const _Writing(),
@@ -213,62 +215,6 @@ class _Goal extends StatelessWidget {
       );
 }
 
-/// Words (the goal) or Reason (why it matters), typed or said.
-class _Write extends StatefulWidget {
-  const _Write({
-    required this.step,
-    required this.onBack,
-    required this.onNext,
-  });
-
-  final OnboardingStep step;
-  final VoidCallback onBack;
-  final VoidCallback onNext;
-
-  @override
-  State<_Write> createState() => _WriteState();
-}
-
-class _WriteState extends State<_Write> {
-  late final _dictation = instance<DictationController>();
-
-  @override
-  void dispose() {
-    _dictation.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final bloc = context.read<CreateReasonBloc>();
-    return BlocBuilder<CreateReasonBloc, CreateReasonState>(
-      buildWhen: (a, b) =>
-          a.purpose != b.purpose ||
-          a.matter != b.matter ||
-          a.selectedTopicId != b.selectedTopicId ||
-          a.topics != b.topics ||
-          a.generalWhys != b.generalWhys,
-      builder: (context, state) => widget.step == OnboardingStep.purpose
-          ? WordsScreen(
-              onBack: widget.onBack,
-              onNext: widget.onNext,
-              value: state.purpose,
-              onChange: (v) => bloc.add(PurposeChangedEvent(v)),
-              dictation: _dictation,
-              goals: state.goalSuggestions,
-            )
-          : ReasonScreen(
-              onBack: widget.onBack,
-              onNext: widget.onNext,
-              value: state.matter,
-              onChange: (v) => bloc.add(MatterChangedEvent(v)),
-              dictation: _dictation,
-              whys: state.whySuggestions,
-            ),
-    );
-  }
-}
-
 /// Holds one [PreviewPlayer] for a screen's sample rows.
 abstract class _Previewing extends StatefulWidget {
   const _Previewing({required this.onBack, required this.onNext});
@@ -293,52 +239,6 @@ class _PreviewingState extends State<_Previewing> {
 
   @override
   Widget build(BuildContext context) => widget.buildScreen(context, _player);
-}
-
-class _Voice extends _Previewing {
-  const _Voice({required super.onBack, required super.onNext});
-
-  @override
-  Widget buildScreen(BuildContext context, PreviewPlayer player) {
-    final bloc = context.read<CreateReasonBloc>();
-    return BlocBuilder<CreateReasonBloc, CreateReasonState>(
-      buildWhen: (a, b) =>
-          a.voices != b.voices ||
-          a.selectedVoiceId != b.selectedVoiceId ||
-          a.soundTypes != b.soundTypes ||
-          a.selectedSoundId != b.selectedSoundId,
-      builder: (context, state) {
-        // Like the design, a voice is chosen from the start: the first one.
-        final voice =
-            state.selectedVoiceId ??
-            (state.voices.isEmpty ? null : state.voices.first.id);
-        return VoiceScreen(
-          onBack: onBack,
-          onNext: () {
-            if (voice == null) return;
-            bloc.add(VoiceSelectedEvent(voice));
-            onNext();
-          },
-          voices: [
-            for (final v in state.voices)
-              PreviewItem(
-                id: '${v.id}',
-                name: v.name,
-                desc: [?v.gender, ?v.accent].join(' · '),
-                image: v.avatar == null ? null : mediaUrl(v.avatar!),
-                sample: v.audio == null ? null : mediaUrl(v.audio!),
-              ),
-          ],
-          voice: voice == null ? null : '$voice',
-          tones: [for (final s in state.soundTypes) (s.id, s.title)],
-          tone: state.selectedSound?.id,
-          onVoice: (id) => bloc.add(VoiceSelectedEvent(int.parse(id))),
-          onTone: (id) => bloc.add(SoundSelectedEvent(id)),
-          player: player,
-        );
-      },
-    );
-  }
 }
 
 class _Soundtrack extends _Previewing {

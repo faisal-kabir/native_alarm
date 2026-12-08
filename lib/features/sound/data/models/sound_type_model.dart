@@ -11,6 +11,7 @@ class SoundTypeModel extends SoundType {
     super.color,
     super.sample,
     super.soundTrackId,
+    super.isDefault,
   });
 
   factory SoundTypeModel.fromJson(Map<String, dynamic> json) => SoundTypeModel(
@@ -21,5 +22,6 @@ class SoundTypeModel extends SoundType {
     color: parseHexColor(json['color'] as String?),
     sample: cleanText(json['sample']),
     soundTrackId: (json['sound_track_id'] as num?)?.toInt(),
+    isDefault: json['is_default'] == true,
   );
 }

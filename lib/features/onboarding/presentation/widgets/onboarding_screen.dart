@@ -50,6 +50,8 @@ class OnboardingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The bloom is onboarding's alone.
+    final bloom = OnboardingInApp.of(context) ? null : this.bloom;
     if (!scrolls) {
       return ColoredBox(
         color: AppColor.onPrimary,
@@ -100,6 +102,18 @@ class OnboardingScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// fresh `InApp`: onboarding's screens reused inside the app (Create Goal) show no
+/// bloom, badge or kicker over their titles.
+class OnboardingInApp extends InheritedWidget {
+  const OnboardingInApp({required super.child, super.key});
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<OnboardingInApp>() != null;
+
+  @override
+  bool updateShouldNotify(OnboardingInApp oldWidget) => false;
 }
 
 enum _FootSlot { body, foot }
@@ -222,6 +236,7 @@ class StepKicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (OnboardingInApp.of(context)) return const SizedBox.shrink();
     return Padding(
       padding: REdgeInsets.only(top: top),
       child: Text(

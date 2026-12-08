@@ -5,6 +5,7 @@ import '../../../../core/utils/load_status.dart';
 import '../../../../core/utils/text_utils.dart';
 import '../../../goal_topic/domain/entities/goal_topic.dart';
 import '../../../goal_topic/domain/goal_topic_search.dart';
+import '../../../onboarding/domain/entities/purpose_text.dart';
 import '../../../reasons/domain/entities/reason.dart';
 import '../../../reasons/domain/entities/reason_draft.dart';
 import '../../../sound/domain/entities/sound_type.dart';
@@ -24,7 +25,6 @@ class CreateReasonState extends Equatable {
   static const int purposeStep = 1;
   static const int matterStep = 2;
   static const int voiceStep = 3;
-  static const int soundStep = 4;
 
   /// 0-based index of the step showing now.
   final int stepIndex;
@@ -47,21 +47,18 @@ class CreateReasonState extends Equatable {
   /// Step 2 data: "What are you working toward?" as the user wrote, spoke or picked it.
   final String purpose;
 
-  /// The microphone is listening on a text step (Continue waits for it).
-  final bool dictating;
 
-  /// Step 3 data (optional): "Why does it matter to you?" as written, spoken or picked.
+  /// Step 3 data: "Why does it matter to you?" as written, spoken or picked.
   final String matter;
 
   /// Step 4 data: the chosen voice (from [voices]).
   final int? selectedVoiceId;
 
-  /// Step 5 data: the sound types (tones; loaded when the page opens), the chosen one
-  /// (the first until the user picks) and the chosen length in seconds.
+  /// Step 4 data too: the sound types (tones; loaded when the page opens) and the
+  /// chosen one (the server's default until the user picks).
   final List<SoundType> soundTypes;
   final LoadStatus soundTypesStatus;
   final int? selectedSoundId;
-  final int lengthSeconds;
 
   /// Saving the goal, and the saved goal (server id, name) once it is.
   final SaveStatus saveStatus;
@@ -77,13 +74,11 @@ class CreateReasonState extends Equatable {
     this.voices = const [],
     this.voicesStatus = LoadStatus.loading,
     this.purpose = '',
-    this.dictating = false,
     this.matter = '',
     this.selectedVoiceId,
     this.soundTypes = const [],
     this.soundTypesStatus = LoadStatus.loading,
     this.selectedSoundId,
-    this.lengthSeconds = AppConstant.defaultReasonLengthSeconds,
     this.saveStatus = SaveStatus.idle,
     this.createdReason,
   });
@@ -113,46 +108,31 @@ class CreateReasonState extends Equatable {
   /// The whys the Why step suggests: the chip's own, or the general ones.
   List<String> get whySuggestions => chip?.whys ?? generalWhys;
 
-  /// The optional "why it matters" text is started but still too short to keep.
-  bool get matterTooShort {
-    final text = matter.trim();
-    return text.isNotEmpty && text.length < AppConstant.matterMinLength;
-  }
-
-  /// On the optional step with nothing written, "Continue" reads "Skip for now".
-  bool get continueSkips => stepIndex == matterStep && matter.trim().isEmpty;
-
-  /// The chosen sound type: the picked one, else the first.
+  /// The chosen sound type: the picked one, else the server's default.
   SoundType? get selectedSound {
     for (final sound in soundTypes) {
       if (sound.id == selectedSoundId) return sound;
     }
-    return soundTypes.isEmpty ? null : soundTypes.first;
+    return SoundType.defaultOf(soundTypes);
   }
 
-  /// On the last step the button reads "Create Goal".
-  bool get isLastStep => stepIndex == AppConstant.createReasonStepCount - 1;
-
+  /// The chosen voice: the picked one, else the first (as shown on the step).
   Voice? get selectedVoice {
     for (final voice in voices) {
       if (voice.id == selectedVoiceId) return voice;
     }
-    return null;
-  }
-
-  bool get _purposeReady {
-    final text = purpose.trim();
-    return text.length >= AppConstant.purposeMinLength &&
-        wordCount(text) >= AppConstant.purposeMinWords;
+    return voices.isEmpty ? null : voices.first;
   }
 
   /// Whether the current step is complete, so "Continue" is enabled.
   bool get canContinue => switch (stepIndex) {
     topicStep => answer.ready,
-    purposeStep => _purposeReady && !dictating,
-    matterStep => !matterTooShort && !dictating,
-    voiceStep => selectedVoice != null,
-    soundStep => selectedSound != null && saveStatus != SaveStatus.saving,
+    purposeStep => PurposeText.ready(purpose),
+    matterStep => PurposeText.whyReady(matter),
+    voiceStep =>
+      selectedVoice != null &&
+          selectedSound != null &&
+          saveStatus != SaveStatus.saving,
     _ => false,
   };
 
@@ -169,13 +149,11 @@ class CreateReasonState extends Equatable {
     List<Voice>? voices,
     LoadStatus? voicesStatus,
     String? purpose,
-    bool? dictating,
     String? matter,
     int? Function()? selectedVoiceId,
     List<SoundType>? soundTypes,
     LoadStatus? soundTypesStatus,
     int? Function()? selectedSoundId,
-    int? lengthSeconds,
     SaveStatus? saveStatus,
     Reason? Function()? createdReason,
   }) => CreateReasonState(
@@ -190,7 +168,6 @@ class CreateReasonState extends Equatable {
     voices: voices ?? this.voices,
     voicesStatus: voicesStatus ?? this.voicesStatus,
     purpose: purpose ?? this.purpose,
-    dictating: dictating ?? this.dictating,
     matter: matter ?? this.matter,
     selectedVoiceId: selectedVoiceId == null
         ? this.selectedVoiceId
@@ -200,7 +177,6 @@ class CreateReasonState extends Equatable {
     selectedSoundId: selectedSoundId == null
         ? this.selectedSoundId
         : selectedSoundId(),
-    lengthSeconds: lengthSeconds ?? this.lengthSeconds,
     saveStatus: saveStatus ?? this.saveStatus,
     createdReason: createdReason == null ? this.createdReason : createdReason(),
   );
@@ -216,13 +192,11 @@ class CreateReasonState extends Equatable {
     voices,
     voicesStatus,
     purpose,
-    dictating,
     matter,
     selectedVoiceId,
     soundTypes,
     soundTypesStatus,
     selectedSoundId,
-    lengthSeconds,
     saveStatus,
     createdReason,
   ];

@@ -33,10 +33,14 @@ class DictationTextField extends StatefulWidget {
     this.note,
     this.minHeight = 72,
     this.onDictationUnavailable,
+    this.focusNode,
   });
 
   final TextEditingController controller;
   final DictationController dictation;
+
+  /// Lets the owner put the cursor in the field (e.g. as its sheet arrives).
+  final FocusNode? focusNode;
   final String hintText;
   final int maxLength;
   final bool showCounter;
@@ -116,6 +120,7 @@ class _DictationTextFieldState extends State<DictationTextField> {
               : _TypingField(
                   key: const ValueKey('typing'),
                   controller: widget.controller,
+                  focusNode: widget.focusNode,
                   hintText: widget.hintText,
                   maxLength: widget.maxLength,
                   showCounter: widget.showCounter,
@@ -134,6 +139,7 @@ class _TypingField extends StatelessWidget {
   const _TypingField({
     super.key,
     required this.controller,
+    required this.focusNode,
     required this.hintText,
     required this.maxLength,
     required this.showCounter,
@@ -143,6 +149,7 @@ class _TypingField extends StatelessWidget {
   });
 
   final TextEditingController controller;
+  final FocusNode? focusNode;
   final String hintText;
   final int maxLength;
   final bool showCounter;
@@ -170,6 +177,7 @@ class _TypingField extends StatelessWidget {
               constraints: BoxConstraints(minHeight: minHeight.h),
               child: TextField(
                 controller: controller,
+                focusNode: focusNode,
                 maxLines: null,
                 keyboardType: TextInputType.multiline,
                 textCapitalization: TextCapitalization.sentences,

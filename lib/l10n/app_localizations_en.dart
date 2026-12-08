@@ -108,7 +108,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get my_alarms_your_alarms => 'Your alarms';
 
   @override
-  String my_alarms_slot_meter_label(int count) {
+  String slot_meter_label(int count) {
     return 'Up to $count';
   }
 
@@ -131,6 +131,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reasons_title => 'My Goals';
+
+  @override
+  String get reasons_all_goals => 'All goals';
+
+  @override
+  String reasons_slot_meter_semantics(int count) {
+    return 'Up to $count goals';
+  }
+
+  @override
+  String get reasons_guide_title => 'How goals work';
+
+  @override
+  String reasons_guide_message(int goals, int alarms) {
+    return 'A goal is what you want, and why. It’s what you wake up to.\nSave up to $goals goals. Up to $alarms can be on alarms.\nHave $goals? Delete one to add a new one.';
+  }
+
+  @override
+  String reasons_full_title(int count) {
+    return 'You have $count goals';
+  }
+
+  @override
+  String get reasons_full_message =>
+      'That’s the most you can save. Delete one to add a new one.\nOpen a goal, tap ••• and choose Delete.';
+
+  @override
+  String get common_got_it => 'Got it';
+
+  @override
+  String get reason_ready_done => 'Done';
 
   @override
   String get reasons_add_first_title => 'Add your first Goal';
@@ -157,7 +188,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get create_reason_area_title => 'What do you want\nto *wake up for*?';
+  String get create_reason_area_title => 'What\'s your goal *about?*';
 
   @override
   String get common_list_error =>
@@ -167,46 +198,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_list_empty => 'Nothing to choose from yet.';
 
   @override
-  String get create_reason_topic_semantics =>
-      'What you wake up for, in a few words';
-
-  @override
-  String get create_reason_topic_chips => 'Or pick one';
+  String get create_reason_topic_semantics => 'Search or type your own';
 
   @override
   String get create_reason_topic_more => 'More';
 
   @override
-  String get create_reason_topic_more_semantics => 'Show more';
-
-  @override
   String get create_reason_topic_clear => 'Clear';
-
-  @override
-  String create_reason_topic_left(int count) {
-    return '$count left';
-  }
-
-  @override
-  String get create_reason_topic_example_1 => 'My garden';
-
-  @override
-  String get create_reason_topic_example_2 => 'My dog';
-
-  @override
-  String get create_reason_topic_example_3 => 'Painting';
-
-  @override
-  String get create_reason_topic_example_4 => 'Coaching kids';
-
-  @override
-  String get create_reason_topic_example_5 => 'Volunteering';
-
-  @override
-  String get create_reason_topic_example_6 => 'Surfing';
-
-  @override
-  String get create_reason_purpose_title => 'What are you\n*working toward*?';
 
   @override
   String get create_reason_purpose_hint => 'In your own words';
@@ -224,31 +222,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get suggestions_load_failed => 'Couldn’t load ideas.';
 
   @override
-  String get create_reason_matter_title => 'Why does it\n*matter to you*?';
-
-  @override
-  String get create_reason_matter_for => 'For';
-
-  @override
   String get create_reason_matter_hint => 'This matters to me because…';
 
   @override
-  String get create_reason_matter_too_short =>
-      'A few more words, or clear it to skip.';
-
-  @override
-  String get common_optional => 'Optional';
-
-  @override
   String get common_skip_for_now => 'Skip for now';
-
-  @override
-  String quoted_text(String text) {
-    return '“$text”';
-  }
-
-  @override
-  String get create_reason_sound_title => 'How should it *sound*?';
 
   @override
   String get create_reason_sound_semantics => 'Sound';
@@ -263,7 +240,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get create_reason_length_30 => 'Short';
 
   @override
-  String get create_reason_length_30_note => 'Quick and to the point.';
+  String get create_reason_length_30_note => 'A line to get you upright.';
 
   @override
   String get create_reason_length_45 => 'Standard';
@@ -301,9 +278,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reason_ready_tone => 'Tone';
 
   @override
-  String get reason_ready_length => 'Length';
-
-  @override
   String get reason_ready_use_with_alarm => 'Use with alarm';
 
   @override
@@ -328,9 +302,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get common_saving => 'Saving…';
-
-  @override
-  String get create_reason_voice_title => 'Who should *say it*?';
 
   @override
   String voice_play(String name) {
@@ -559,7 +530,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reason_detail_back => 'Goals';
 
   @override
-  String get reason_detail_about => 'What it’s about';
+  String get reason_detail_about => 'What it\'s about';
 
   @override
   String get reason_detail_speaks => 'How it speaks';
@@ -591,6 +562,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String reason_detail_length_value(String name, int seconds) {
     return '$name · ${seconds}s';
+  }
+
+  @override
+  String reason_detail_use_length(String name, int seconds) {
+    return 'Use $name · $seconds sec';
   }
 
   @override
@@ -651,22 +627,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reason_detail_why_short => 'A little more, if you can.';
 
   @override
-  String get reason_detail_tone_sheet => 'How should it talk to you?';
-
-  @override
-  String get reason_detail_keep_tone => 'Keep This Tone';
-
-  @override
-  String get reason_detail_voice_sheet => 'Choose a voice';
-
-  @override
-  String get reason_detail_keep_voice => 'Keep This Voice';
-
-  @override
   String get reason_detail_length_sheet => 'How long should it speak?';
-
-  @override
-  String get reason_detail_keep_length => 'Keep This Length';
 
   @override
   String get reason_detail_more => 'More';
@@ -910,7 +871,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get my_alarms_next_alarm => 'Next alarm';
 
   @override
-  String my_alarms_slot_meter_used(int used, int total) {
+  String slot_meter_used(int used, int total) {
     return '$used of $total';
   }
 
@@ -1529,4 +1490,85 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboarding_slide_to_stop => 'Slide to stop';
+
+  @override
+  String get journey_title => 'Your Journey';
+
+  @override
+  String get journey_view_history => 'View history';
+
+  @override
+  String get journey_first_update => 'Add your first update';
+
+  @override
+  String get journey_add_update => 'Add update';
+
+  @override
+  String journey_latest(String date) {
+    return 'Latest update · $date';
+  }
+
+  @override
+  String get journey_empty_question =>
+      'What’s changed since you set this goal?';
+
+  @override
+  String journey_began(String date) {
+    return 'Your journey began on $date.';
+  }
+
+  @override
+  String get journey_today => 'Today';
+
+  @override
+  String get journey_yesterday => 'Yesterday';
+
+  @override
+  String journey_item_semantics(String day, String text) {
+    return '$day: $text. Edit.';
+  }
+
+  @override
+  String get update_sheet_new => 'What’s changed?';
+
+  @override
+  String get update_sheet_edit => 'Edit update';
+
+  @override
+  String get update_hint =>
+      'Something you achieved, learned, or struggled with…';
+
+  @override
+  String get update_feel => 'How do you feel?';
+
+  @override
+  String get update_save => 'Save';
+
+  @override
+  String get update_delete => 'Delete update';
+
+  @override
+  String get update_delete_title => 'Delete this update?';
+
+  @override
+  String get update_delete_message => 'It will be removed from Your Journey.';
+
+  @override
+  String get journey_save_failed =>
+      'Couldn’t save your update. Check your connection and try again.';
+
+  @override
+  String get journey_delete_failed =>
+      'Couldn’t delete this update. Check your connection and try again.';
+
+  @override
+  String reason_delete_updates(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Its $count updates will be deleted too.',
+      one: 'Its update will be deleted too.',
+    );
+    return '$_temp0';
+  }
 }

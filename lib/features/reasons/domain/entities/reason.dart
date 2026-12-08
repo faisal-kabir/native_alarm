@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../area_of_life/domain/entities/area_of_life.dart';
+import '../../../goal_update/domain/entities/goal_update.dart';
 import '../../../sound/domain/entities/sound_type.dart';
 import '../../../voice/domain/entities/voice.dart';
 import 'reason_draft.dart';
@@ -45,6 +46,9 @@ class Reason extends Equatable {
   /// it was never asked (only the onboarding asks it today).
   final String? obstacle;
 
+  /// The goal's journey (`reason.updates`), newest first.
+  final List<GoalUpdate> updates;
+
   const Reason({
     required this.id,
     required this.name,
@@ -62,6 +66,7 @@ class Reason extends Equatable {
     this.createdAt,
     this.alarmId,
     this.obstacle,
+    this.updates = const [],
   });
 
   /// What the goal is about, e.g. "Getting fit"; for a reason made before topics
@@ -102,5 +107,6 @@ class Reason extends Equatable {
     createdAt,
     alarmId,
     obstacle,
+    updates,
   ];
 }

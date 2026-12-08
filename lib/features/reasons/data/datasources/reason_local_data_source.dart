@@ -12,6 +12,9 @@ abstract class ReasonLocalDataSource {
   /// One saved reason (null when there is none with [id]); emits on every change.
   Stream<ReasonRecord?> watchReason(int id);
 
+  /// The saved reason [id] now (null when there is none).
+  Future<ReasonRecord?> getReason(int id);
+
   /// Adds or replaces one server row (with its joins).
   Future<void> saveRow(Map<String, dynamic> row);
 
@@ -40,6 +43,10 @@ class ReasonLocalDataSourceImpl implements ReasonLocalDataSource {
   Stream<ReasonRecord?> watchReason(int id) => (db.select(
     db.reasonsTable,
   )..where((t) => t.id.equals(id))).watchSingleOrNull();
+
+  @override
+  Future<ReasonRecord?> getReason(int id) =>
+      (db.select(db.reasonsTable)..where((t) => t.id.equals(id))).getSingleOrNull();
 
   @override
   Future<void> saveRow(Map<String, dynamic> row) async {

@@ -9,6 +9,7 @@ import '../../features/onboarding/presentation/pages/onboarding_shell.dart';
 import '../../features/onboarding/presentation/pages/onboarding_step_page.dart';
 import '../../features/create_reason/presentation/pages/create_reason_page.dart';
 import '../../features/create_reason/presentation/pages/reason_ready_page.dart';
+import '../../features/goal_update/presentation/pages/journey_page.dart';
 import '../../features/reason_detail/presentation/pages/reason_detail_page.dart';
 import '../../features/reasons/domain/entities/reason.dart';
 import '../../features/settings/presentation/pages/profile_page.dart';
@@ -76,7 +77,13 @@ final GoRouter appRouter = GoRouter(
       name: RouteNames.reasonReady,
       redirect: _needsReason,
       pageBuilder: (context, state) =>
-          appPage(state, ReasonReadyPage(reason: state.extra! as Reason)),
+          appPage(
+            state,
+            ReasonReadyPage(
+              reason: state.extra! as Reason,
+              forAlarm: state.uri.query == ReasonReadyPage.forAlarmQuery,
+            ),
+          ),
     ),
     GoRoute(
       path: RouteNames.reasonDetailPath,
@@ -84,6 +91,13 @@ final GoRouter appRouter = GoRouter(
       redirect: _needsReason,
       pageBuilder: (context, state) =>
           appPage(state, ReasonDetailPage(reason: state.extra! as Reason)),
+    ),
+    GoRoute(
+      path: RouteNames.journeyPath,
+      name: RouteNames.journey,
+      redirect: _needsReason,
+      pageBuilder: (context, state) =>
+          appPage(state, JourneyPage(reason: state.extra! as Reason)),
     ),
     GoRoute(
       path: RouteNames.createAlarmPath,

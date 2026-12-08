@@ -8,17 +8,18 @@ import '../../../../core/constants/app_constant.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/router/route_names.dart';
 import '../../../../core/theme/app_color.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/dimension.dart';
 import '../../../../core/utils/load_status.dart';
 import '../../../../core/widgets/app_alert.dart';
 import '../../../../core/widgets/app_svg_icon.dart';
 import '../../../../core/widgets/back_chevron.dart';
 import '../../../../core/widgets/cached_svg_icon.dart';
-import '../../../../core/widgets/choice_sheet.dart';
 import '../../../../core/widgets/hinted_scroll_view.dart';
 import '../../../../core/widgets/list_group.dart';
 import '../../../../core/widgets/text_sheet.dart';
 import '../../../../gen/assets.gen.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../../../../main.dart';
 import '../../../create_reason/presentation/widgets/reason_choice_items.dart';
 import '../../../create_reason/presentation/widgets/reason_name_field.dart';
@@ -29,12 +30,17 @@ import '../../../create_alarm/presentation/widgets/schedule_cards.dart';
 import '../../../reasons/domain/entities/reason.dart';
 import '../../../voice/domain/entities/voice.dart';
 import '../../../reasons/presentation/widgets/reason_emblem.dart';
+import '../../../goal_update/presentation/bloc/goal_updates_bloc.dart';
+import '../../../goal_update/presentation/bloc/goal_updates_event.dart';
+import '../../../goal_update/presentation/bloc/goal_updates_state.dart';
+import '../../../goal_update/presentation/widgets/journey_section.dart';
 import '../bloc/reason_detail_bloc.dart';
 import '../bloc/reason_detail_event.dart';
 import '../bloc/reason_detail_state.dart';
 import '../widgets/reason_actions_sheet.dart';
 import '../widgets/save_bar.dart';
-import '../widgets/voice_sheet.dart';
+import '../widgets/length_sheet.dart';
+import '../widgets/voice_tone_sheet.dart';
 
 /// A reason's own screen: its name (renamed in place), what it is about, how it
 /// speaks, and its alarm. Opened from the reasons list with the cached [reason], so it
@@ -53,10 +59,20 @@ class ReasonDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (BuildContext context) =>
-          instance<ReasonDetailBloc>(param1: reason)
-            ..add(const ReasonDetailStartedEvent()),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (BuildContext context) =>
+              instance<ReasonDetailBloc>(param1: reason)
+                ..add(const ReasonDetailStartedEvent()),
+        ),
+        // Your Journey: this goal's updates.
+        BlocProvider(
+          create: (BuildContext context) =>
+              instance<GoalUpdatesBloc>(param1: reason.id)
+                ..add(const GoalUpdatesStartedEvent()),
+        ),
+      ],
       child: const _DetailView(),
     );
   }
@@ -76,7 +92,8 @@ class _DetailViewState extends State<_DetailView> {
 
   // ------------------------------------------------------------------ sheets
 
-  Future<void> _pickTone() async {
+  /// Tone and Voice are one sheet: who says it and how.
+  Future<void> _pickVoiceTone() async {
     HapticFeedback.selectionClick();
     final strings = appLanguage(context);
     if (_state.soundTypes.isEmpty) {
@@ -88,52 +105,36 @@ class _DetailViewState extends State<_DetailView> {
           .showSnackBar(SnackBar(content: Text(strings.common_list_error)));
       return;
     }
-    final id = await showChoiceSheet(
+    final picked = await showVoiceToneSheet(
       context,
-      title: strings.reason_detail_tone_sheet,
-      items: [for (final sound in _state.soundTypes) soundChoice(sound)],
-      selectedId: _state.draft.soundTypeId,
-      keepLabel: strings.reason_detail_keep_tone,
-      useLabel: (item) => strings.sheet_use_choice(item.title),
+      voices: _state.voices,
+      tones: _state.soundTypes,
+      voiceId: _state.draft.voiceId,
+      soundTypeId: _state.draft.soundTypeId,
     );
-    if (id is int && mounted) {
+    if (picked != null && mounted) {
       _bloc.add(
-        ReasonDetailDraftChangedEvent(_state.draft.copyWith(soundTypeId: id)),
+        ReasonDetailDraftChangedEvent(
+          _state.draft.copyWith(
+            voiceId: picked.voiceId,
+            soundTypeId: picked.soundTypeId,
+          ),
+        ),
       );
     }
   }
 
   Future<void> _pickLength() async {
     HapticFeedback.selectionClick();
-    final strings = appLanguage(context);
-    final id = await showChoiceSheet(
+    final seconds = await showLengthSheet(
       context,
-      title: strings.reason_detail_length_sheet,
-      items: [
-        for (final s in AppConstant.reasonLengthsSeconds)
-          lengthChoice(strings, s),
-      ],
-      selectedId: _state.draft.lengthSeconds,
-      keepLabel: strings.reason_detail_keep_length,
-      useLabel: (item) => strings.sheet_use_choice(item.title),
+      seconds: _state.draft.lengthSeconds,
     );
-    if (id is int && mounted) {
+    if (seconds != null && mounted) {
       _bloc.add(
-        ReasonDetailDraftChangedEvent(_state.draft.copyWith(lengthSeconds: id)),
-      );
-    }
-  }
-
-  Future<void> _pickVoice() async {
-    HapticFeedback.selectionClick();
-    final id = await showVoiceSheet(
-      context,
-      voices: _state.voices,
-      selectedId: _state.draft.voiceId,
-    );
-    if (id != null && mounted) {
-      _bloc.add(
-        ReasonDetailDraftChangedEvent(_state.draft.copyWith(voiceId: id)),
+        ReasonDetailDraftChangedEvent(
+          _state.draft.copyWith(lengthSeconds: seconds),
+        ),
       );
     }
   }
@@ -217,9 +218,7 @@ class _DetailViewState extends State<_DetailView> {
     final delete = await showAppAlert<bool>(
       context,
       title: strings.reason_delete_title(name),
-      message: _state.hasAlarm
-          ? strings.reason_delete_alarm_message
-          : strings.reason_delete_message,
+      message: _deleteMessage(strings),
       actions: [
         AppAlertAction(label: strings.common_cancel, value: false),
         AppAlertAction(
@@ -232,6 +231,16 @@ class _DetailViewState extends State<_DetailView> {
     if ((delete ?? false) && mounted) {
       _bloc.add(const ReasonDetailDeleteRequestedEvent());
     }
+  }
+
+  /// What deleting says: its alarm and its journey's updates go too.
+  String _deleteMessage(AppLocalizations strings) {
+    final updates = context.read<GoalUpdatesBloc>().state.updates.length;
+    final parts = [
+      if (_state.hasAlarm) strings.reason_delete_alarm_message,
+      if (updates > 0) strings.reason_delete_updates(updates),
+    ];
+    return parts.isEmpty ? strings.reason_delete_message : parts.join(' ');
   }
 
   /// "Connect an alarm" / "Use with an alarm": the alarm editor with this reason
@@ -266,6 +275,10 @@ class _DetailViewState extends State<_DetailView> {
           listenWhen: (a, b) => a.renameFailures != b.renameFailures,
           listener: (context, _) => _snack(strings.reason_rename_failed),
         ),
+        BlocListener<GoalUpdatesBloc, GoalUpdatesState>(
+          listenWhen: (a, b) => a.saveFailures != b.saveFailures,
+          listener: (context, _) => _snack(strings.journey_save_failed),
+        ),
         BlocListener<ReasonDetailBloc, ReasonDetailState>(
           listenWhen: (a, b) => a.deleteFailures != b.deleteFailures,
           listener: (context, _) => _snack(strings.reason_delete_failed),
@@ -299,8 +312,8 @@ class _DetailViewState extends State<_DetailView> {
                       onConnectAlarm: _useWithAlarm,
                       onPurpose: () => _pickText(why: false),
                       onWhy: () => _pickText(why: true),
-                      onTone: _pickTone,
-                      onVoice: _pickVoice,
+                      onTone: _pickVoiceTone,
+                      onVoice: _pickVoiceTone,
                       onLength: _pickLength,
                     ),
                   ),
@@ -490,6 +503,7 @@ class _Body extends StatelessWidget {
         if (!state.hasAlarm) _ConnectAlarm(onTap: onConnectAlarm),
         _Section(strings.reason_detail_about),
         ListGroup(
+          edged: true,
           children: [
             row(
               icon: icons.flag,
@@ -511,6 +525,7 @@ class _Body extends StatelessWidget {
         ),
         _Section(strings.reason_detail_speaks),
         ListGroup(
+          edged: true,
           children: [
             row(
               leading: _ToneIcon(path: state.sound?.icon),
@@ -551,11 +566,12 @@ class _Body extends StatelessWidget {
                 fontSize: 16.spMin,
                 height: 1.5,
                 letterSpacing: 0,
-                color: AppColor.textSecondary,
+                color: AppColor.textGrey,
               ),
             ),
           ),
         ],
+        JourneySection(reason: saved),
       ],
     );
   }
@@ -579,6 +595,7 @@ class _AlarmRows extends StatelessWidget {
     // Every day any of its times rings on.
     final days = draft.byDay?.keys ?? draft.days;
     return ListGroup(
+      edged: true,
       children: [
         ListGroupRow(
           icon: Assets.icons.alarm,
@@ -648,10 +665,7 @@ class _ConnectAlarm extends StatelessWidget {
     return Padding(
       padding: REdgeInsets.only(bottom: 4),
       child: Material(
-        color: Color.alphaBlend(
-          AppColor.primary.withValues(alpha: 0.07),
-          AppColor.cardColor,
-        ),
+        color: AppColor.primary.withValues(alpha: 0.07),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(22.r),
           side: BorderSide(color: AppColor.primary.withValues(alpha: 0.28)),
@@ -713,18 +727,18 @@ class _ToneIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = 22.r;
+    final size = 20.r;
     final heart = AppSvgIcon(
       Assets.icons.detail.heart,
       size: size,
-      color: AppColor.textSecondary,
+      color: AppColor.textGrey,
     );
     final path = this.path;
     if (path == null || path.isEmpty) return heart;
     return CachedSvgIcon(
       path: path,
       size: size,
-      color: AppColor.textSecondary,
+      color: AppColor.textGrey,
       fallback: heart,
     );
   }
@@ -745,11 +759,14 @@ class _Section extends StatelessWidget {
           title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: appTheme(context).textTheme.headlineSmall!.copyWith(
-            fontSize: 20.spMin,
-            height: 23.5 / 20,
-            letterSpacing: -0.3,
-          ),
+          style: appTheme(context).textTheme.headlineSmall!
+              .copyWith(
+                fontSize: 20.spMin,
+                height: 23.5 / 20,
+                fontWeight: Dimension.textSemiBold,
+                letterSpacing: -0.4,
+              )
+              .inter,
         ),
       ),
     );

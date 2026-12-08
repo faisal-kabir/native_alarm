@@ -11,7 +11,7 @@ import 'package:eala/features/create_alarm/presentation/pages/create_alarm_page.
 import 'package:eala/features/my_alarms/domain/entities/alarm_list.dart';
 import 'package:eala/l10n/app_localizations.dart';
 import 'package:eala/features/my_alarms/presentation/widgets/alarm_card.dart';
-import 'package:eala/features/my_alarms/presentation/widgets/slot_meter.dart';
+import 'package:eala/core/widgets/slot_meter.dart';
 import 'package:eala/main.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -22,6 +22,9 @@ class SoundType extends Equatable {
   /// onboarding's soundtrack step starts on it. Null when the server sets none.
   final int? soundTrackId;
 
+  /// The tone a new goal starts on (column `is_default`).
+  final bool isDefault;
+
   const SoundType({
     required this.id,
     required this.title,
@@ -30,7 +33,17 @@ class SoundType extends Equatable {
     this.color,
     this.sample,
     this.soundTrackId,
+    this.isDefault = false,
   });
+
+  /// The tone chosen until the user picks one: the server's default, else the first;
+  /// null for no tones.
+  static SoundType? defaultOf(List<SoundType> tones) {
+    for (final t in tones) {
+      if (t.isDefault) return t;
+    }
+    return tones.isEmpty ? null : tones.first;
+  }
 
   @override
   List<Object?> get props => [
@@ -41,5 +54,6 @@ class SoundType extends Equatable {
     color,
     sample,
     soundTrackId,
+    isDefault,
   ];
 }

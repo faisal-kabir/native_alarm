@@ -1,6 +1,7 @@
 import '../../../../core/constants/app_constant.dart';
 import '../../../../core/utils/server_value.dart';
 import '../../../area_of_life/data/models/area_of_life_model.dart';
+import '../../../goal_update/data/models/goal_update_model.dart';
 import '../../../sound/data/models/sound_type_model.dart';
 import '../../../voice/data/models/voice_model.dart';
 import '../../domain/entities/reason.dart';
@@ -40,5 +41,6 @@ Reason reasonFromJson(Map<String, dynamic> json) {
     createdAt: DateTime.tryParse('${json['created_at']}')?.toLocal(),
     alarmId: (json['alarm_id'] as num?)?.toInt(),
     obstacle: cleanText(json['obstacle']),
+    updates: goalUpdatesFromJson(json['updates']),
   );
 }

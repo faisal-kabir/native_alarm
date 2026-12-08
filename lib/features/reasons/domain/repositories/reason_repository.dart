@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 
 import '../../../../core/error/failures.dart';
+import '../../../goal_update/domain/entities/goal_update.dart';
 import '../entities/new_reason.dart';
 import '../entities/reason.dart';
 import '../entities/reason_draft.dart';
@@ -27,6 +28,14 @@ abstract class ReasonRepository {
   /// Saves [draft] (area, purpose, why, sound, voice, length) as reason [id]'s new
   /// values, server first, then the device; returns it as saved.
   Future<Either<Failure, Reason>> updateReason(int id, ReasonDraft draft);
+
+  /// Changes goal [id]'s journey: [change] gets the saved updates and returns the new
+  /// list; it is written to the server's `reason.updates`, then kept on the device.
+  /// Runs in the same queue as every other write, so no change is lost.
+  Future<Either<Failure, Reason>> changeUpdates(
+    int id,
+    List<GoalUpdate> Function(List<GoalUpdate> saved) change,
+  );
 
   /// Deletes reason [id] on the server, then from the device (screens following it
   /// drop it). On failure nothing is removed.

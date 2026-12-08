@@ -108,7 +108,7 @@ void main() {
     await tapRow(tester, 'Voice');
     await tester.tap(find.text('Bold'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Use Bold'));
+    await tester.tap(find.text('Use This'));
     await tester.pumpAndSettle();
 
     // Held, not saved: the row says Bold and the Save bar is up.
@@ -154,7 +154,7 @@ void main() {
     await tapRow(tester, 'Voice');
     await tester.tap(find.text('Bold'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Use Bold'));
+    await tester.tap(find.text('Use This'));
     await tester.pumpAndSettle();
     expect(find.text('B'), findsWidgets);
     expect(find.text('A'), findsNothing);
@@ -163,17 +163,20 @@ void main() {
   testWidgets('choosing the saved value again is no change', (tester) async {
     await openDetail(tester);
     await tapRow(tester, 'Length');
-    await tester.tap(find.text('Standard'));
+    expect(find.text('No Changes'), findsOneWidget);
+    expect(find.text('A line to get you upright.'), findsOneWidget);
+    await tester.tap(find.text('Standard · 45s'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Use Standard'));
+    expect(find.text('A full thought, not a ramble.'), findsOneWidget);
+    await tester.tap(find.text('Use Standard · 45 sec'));
     await tester.pumpAndSettle();
     expect(find.text('Standard · 45s'), findsOneWidget);
     expect(find.text('Save Changes'), findsOneWidget);
 
     await tapRow(tester, 'Length');
-    await tester.tap(find.text('Short'));
+    await tester.tap(find.text('Short · 30s'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Use Short'));
+    await tester.tap(find.text('Use Short · 30 sec'));
     await tester.pumpAndSettle();
     expect(find.text('Save Changes'), findsNothing);
   });
@@ -185,7 +188,7 @@ void main() {
     await tapRow(tester, 'Tone');
     await tester.tap(find.text('Calm'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Use Calm'));
+    await tester.tap(find.text('Use This'));
     await tester.pumpAndSettle();
     expect(find.text('Calm'), findsOneWidget);
 
@@ -208,10 +211,10 @@ void main() {
   testWidgets('back with held changes asks before leaving', (tester) async {
     await openDetail(tester);
     await tapRow(tester, 'Voice');
-    expect(find.text('Choose a voice'), findsOneWidget);
+    expect(find.text("Who's waking you up?"), findsOneWidget);
     await tester.tap(find.text('Bold'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Use Bold'));
+    await tester.tap(find.text('Use This'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Goals'));
@@ -289,7 +292,7 @@ void main() {
     await tapRow(tester, 'Tone');
     await tester.tap(find.text('Calm'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Use Calm'));
+    await tester.tap(find.text('Use This'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save Changes'));
     await tester.pumpAndSettle();
@@ -304,7 +307,7 @@ void main() {
     await tapRow(tester, 'Tone');
     await tester.tap(find.text('Calm'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Use Calm'));
+    await tester.tap(find.text('Use This'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save Changes'));
     await tester.pumpAndSettle();

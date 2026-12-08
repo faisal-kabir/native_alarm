@@ -4,6 +4,7 @@ import '../../features/alarm/data/models/alarms_table.dart';
 import '../../features/alarm_audio/data/models/alarm_audios_table.dart';
 import '../../features/area_of_life/data/models/areas_of_life_table.dart';
 import '../../features/goal_topic/data/models/goal_topics_table.dart';
+import '../../features/goal_update/data/models/feelings_table.dart';
 import '../../features/onboarding/data/models/onboarding_table.dart';
 import '../../features/reasons/data/models/reasons_table.dart';
 import '../../features/settings/data/models/settings_table.dart';
@@ -24,13 +25,14 @@ part 'app_database.g.dart';
     GoalTopicsTable,
     GeneralWhysTable,
     OnboardingTable,
+    FeelingsTable,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -87,6 +89,11 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(onboardingTable);
         await into(onboardingTable)
             .insert(const OnboardingTableCompanion(uploaded: Value(true)));
+      }
+      // v14: feelings (the device's copy of the `feeling` list, Your Journey) was added;
+      // the updates themselves ride inside the reasons' JSON.
+      if (from < 14) {
+        await m.createTable(feelingsTable);
       }
     },
   );

@@ -22,7 +22,7 @@ import '../bloc/my_alarms_state.dart';
 import '../widgets/alarm_access_banner.dart';
 import '../widgets/alarm_card.dart';
 import '../widgets/glide.dart';
-import '../widgets/slot_meter.dart';
+import '../../../../core/widgets/slot_meter.dart';
 import '../widgets/swipe_to_delete.dart';
 import '../widgets/thought_ring_button.dart';
 
@@ -193,6 +193,7 @@ class _MyAlarmsViewState extends State<_MyAlarmsView>
     final meter = SlotMeter(
       used: state.alarmCount,
       total: state.alarmLimit,
+      semanticLabel: strings.my_alarms_slot_meter_semantics(state.alarmLimit),
       onTap: () => showAlarmLimitAlert(context),
     );
 

@@ -147,6 +147,26 @@ import 'package:eala/features/goal_topic/domain/usecases/watch_general_whys_usec
     as _i861;
 import 'package:eala/features/goal_topic/domain/usecases/watch_goal_topics_usecase.dart'
     as _i688;
+import 'package:eala/features/goal_update/data/datasources/goal_update_local_data_source.dart'
+    as _i587;
+import 'package:eala/features/goal_update/data/datasources/goal_update_remote_data_source.dart'
+    as _i472;
+import 'package:eala/features/goal_update/data/repositories/goal_update_repository_impl.dart'
+    as _i600;
+import 'package:eala/features/goal_update/domain/repositories/goal_update_repository.dart'
+    as _i889;
+import 'package:eala/features/goal_update/domain/usecases/add_goal_update_usecase.dart'
+    as _i188;
+import 'package:eala/features/goal_update/domain/usecases/delete_goal_update_usecase.dart'
+    as _i76;
+import 'package:eala/features/goal_update/domain/usecases/edit_goal_update_usecase.dart'
+    as _i606;
+import 'package:eala/features/goal_update/domain/usecases/refresh_feelings_usecase.dart'
+    as _i748;
+import 'package:eala/features/goal_update/domain/usecases/watch_feelings_usecase.dart'
+    as _i238;
+import 'package:eala/features/goal_update/presentation/bloc/goal_updates_bloc.dart'
+    as _i776;
 import 'package:eala/features/my_alarms/presentation/bloc/my_alarms_bloc.dart'
     as _i1005;
 import 'package:eala/features/onboarding/data/datasources/onboarding_data_sources.dart'
@@ -337,8 +357,14 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i760.AreaOfLifeRemoteDataSource>(
       () => _i760.AreaOfLifeRemoteDataSourceImpl(gh<_i454.SupabaseClient>()),
     );
+    gh.lazySingleton<_i587.GoalUpdateLocalDataSource>(
+      () => _i587.GoalUpdateLocalDataSourceImpl(gh<_i81.AppDatabase>()),
+    );
     gh.lazySingleton<_i1059.GoalTopicLocalDataSource>(
       () => _i1059.GoalTopicLocalDataSourceImpl(gh<_i81.AppDatabase>()),
+    );
+    gh.lazySingleton<_i472.GoalUpdateRemoteDataSource>(
+      () => _i472.GoalUpdateRemoteDataSourceImpl(gh<_i454.SupabaseClient>()),
     );
     gh.lazySingleton<_i712.OwnUserId>(
       () => _i712.OwnUserId(gh<_i454.SupabaseClient>()),
@@ -598,14 +624,17 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i512.UserProfileRepository>(),
       ),
     );
-    gh.factory<_i64.ReasonReadyBloc>(
-      () => _i64.ReasonReadyBloc(gh<_i836.RenameReasonUseCase>()),
-    );
     gh.lazySingleton<_i278.HasAlarmAccessUseCase>(
       () => _i278.HasAlarmAccessUseCase(gh<_i173.AlarmScheduler>()),
     );
     gh.lazySingleton<_i278.RequestAlarmAccessUseCase>(
       () => _i278.RequestAlarmAccessUseCase(gh<_i173.AlarmScheduler>()),
+    );
+    gh.factory<_i64.ReasonReadyBloc>(
+      () => _i64.ReasonReadyBloc(
+        gh<_i836.RenameReasonUseCase>(),
+        gh<_i258.WatchAlarmsUseCase>(),
+      ),
     );
     gh.lazySingleton<_i478.GetMatterSuggestionsUseCase>(
       () => _i478.GetMatterSuggestionsUseCase(gh<_i650.AreaOfLifeRepository>()),
@@ -619,6 +648,13 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i375.WatchAreasOfLifeUseCase>(
       () => _i375.WatchAreasOfLifeUseCase(gh<_i650.AreaOfLifeRepository>()),
+    );
+    gh.lazySingleton<_i889.GoalUpdateRepository>(
+      () => _i600.GoalUpdateRepositoryImpl(
+        gh<_i472.GoalUpdateRemoteDataSource>(),
+        gh<_i587.GoalUpdateLocalDataSource>(),
+        gh<_i23.ReasonRepository>(),
+      ),
     );
     gh.lazySingleton<_i913.IsOnboardingDoneUseCase>(
       () => _i913.IsOnboardingDoneUseCase(gh<_i226.OnboardingRepository>()),
@@ -653,6 +689,21 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i913.FinishOnboardingUseCase>(),
       ),
     );
+    gh.lazySingleton<_i188.AddGoalUpdateUseCase>(
+      () => _i188.AddGoalUpdateUseCase(gh<_i889.GoalUpdateRepository>()),
+    );
+    gh.lazySingleton<_i76.DeleteGoalUpdateUseCase>(
+      () => _i76.DeleteGoalUpdateUseCase(gh<_i889.GoalUpdateRepository>()),
+    );
+    gh.lazySingleton<_i606.EditGoalUpdateUseCase>(
+      () => _i606.EditGoalUpdateUseCase(gh<_i889.GoalUpdateRepository>()),
+    );
+    gh.lazySingleton<_i748.RefreshFeelingsUseCase>(
+      () => _i748.RefreshFeelingsUseCase(gh<_i889.GoalUpdateRepository>()),
+    );
+    gh.lazySingleton<_i238.WatchFeelingsUseCase>(
+      () => _i238.WatchFeelingsUseCase(gh<_i889.GoalUpdateRepository>()),
+    );
     gh.lazySingleton<_i874.DeleteReasonWithAlarmUseCase>(
       () => _i874.DeleteReasonWithAlarmUseCase(
         gh<_i23.ReasonRepository>(),
@@ -678,6 +729,18 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i1032.AlarmRepository>(),
         gh<_i23.ReasonRepository>(),
         gh<_i173.AlarmScheduler>(),
+      ),
+    );
+    gh.factoryParam<_i776.GoalUpdatesBloc, int?, dynamic>(
+      (reasonId, _) => _i776.GoalUpdatesBloc(
+        gh<_i151.WatchReasonUseCase>(),
+        gh<_i4.RefreshReasonsUseCase>(),
+        gh<_i238.WatchFeelingsUseCase>(),
+        gh<_i748.RefreshFeelingsUseCase>(),
+        gh<_i188.AddGoalUpdateUseCase>(),
+        gh<_i606.EditGoalUpdateUseCase>(),
+        gh<_i76.DeleteGoalUpdateUseCase>(),
+        reasonId,
       ),
     );
     gh.lazySingleton<_i1054.AccountBloc>(

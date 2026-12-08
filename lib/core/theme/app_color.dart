@@ -81,6 +81,7 @@ abstract final class AppColor {
   static const Color cardEdge = Color(0xFF1E1E1E);
   static const Color textGrey = Color(0xFFA3A3A3);
   static const Color textGreyDim = Color(0xFF6F6F6F);
+  static const Color hairline = Color(0x14FFFFFF); // rgba(255,255,255,.08)
 
   /// iOS systemGray: a chosen day on an alarm that is switched off.
   static const Color systemGray = Color(0xFF8E8E93);

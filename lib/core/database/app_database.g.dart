@@ -4034,6 +4034,490 @@ class OnboardingTableCompanion extends UpdateCompanion<OnboardingRecord> {
   }
 }
 
+class $FeelingsTableTable extends FeelingsTable
+    with TableInfo<$FeelingsTableTable, FeelingRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FeelingsTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _meaningMeta = const VerificationMeta(
+    'meaning',
+  );
+  @override
+  late final GeneratedColumn<String> meaning = GeneratedColumn<String>(
+    'meaning',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _iconMeta = const VerificationMeta('icon');
+  @override
+  late final GeneratedColumn<String> icon = GeneratedColumn<String>(
+    'icon',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _iconFilledMeta = const VerificationMeta(
+    'iconFilled',
+  );
+  @override
+  late final GeneratedColumn<String> iconFilled = GeneratedColumn<String>(
+    'icon_filled',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _colorMeta = const VerificationMeta('color');
+  @override
+  late final GeneratedColumn<int> color = GeneratedColumn<int>(
+    'color',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    title,
+    meaning,
+    icon,
+    iconFilled,
+    color,
+    sortOrder,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'feelings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FeelingRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('meaning')) {
+      context.handle(
+        _meaningMeta,
+        meaning.isAcceptableOrUnknown(data['meaning']!, _meaningMeta),
+      );
+    }
+    if (data.containsKey('icon')) {
+      context.handle(
+        _iconMeta,
+        icon.isAcceptableOrUnknown(data['icon']!, _iconMeta),
+      );
+    }
+    if (data.containsKey('icon_filled')) {
+      context.handle(
+        _iconFilledMeta,
+        iconFilled.isAcceptableOrUnknown(data['icon_filled']!, _iconFilledMeta),
+      );
+    }
+    if (data.containsKey('color')) {
+      context.handle(
+        _colorMeta,
+        color.isAcceptableOrUnknown(data['color']!, _colorMeta),
+      );
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FeelingRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FeelingRecord(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      meaning: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}meaning'],
+      ),
+      icon: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}icon'],
+      ),
+      iconFilled: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}icon_filled'],
+      ),
+      color: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}color'],
+      ),
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+    );
+  }
+
+  @override
+  $FeelingsTableTable createAlias(String alias) {
+    return $FeelingsTableTable(attachedDatabase, alias);
+  }
+}
+
+class FeelingRecord extends DataClass implements Insertable<FeelingRecord> {
+  final int id;
+  final String name;
+  final String title;
+  final String? meaning;
+  final String? icon;
+  final String? iconFilled;
+  final int? color;
+  final int sortOrder;
+  const FeelingRecord({
+    required this.id,
+    required this.name,
+    required this.title,
+    this.meaning,
+    this.icon,
+    this.iconFilled,
+    this.color,
+    required this.sortOrder,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['title'] = Variable<String>(title);
+    if (!nullToAbsent || meaning != null) {
+      map['meaning'] = Variable<String>(meaning);
+    }
+    if (!nullToAbsent || icon != null) {
+      map['icon'] = Variable<String>(icon);
+    }
+    if (!nullToAbsent || iconFilled != null) {
+      map['icon_filled'] = Variable<String>(iconFilled);
+    }
+    if (!nullToAbsent || color != null) {
+      map['color'] = Variable<int>(color);
+    }
+    map['sort_order'] = Variable<int>(sortOrder);
+    return map;
+  }
+
+  FeelingsTableCompanion toCompanion(bool nullToAbsent) {
+    return FeelingsTableCompanion(
+      id: Value(id),
+      name: Value(name),
+      title: Value(title),
+      meaning: meaning == null && nullToAbsent
+          ? const Value.absent()
+          : Value(meaning),
+      icon: icon == null && nullToAbsent ? const Value.absent() : Value(icon),
+      iconFilled: iconFilled == null && nullToAbsent
+          ? const Value.absent()
+          : Value(iconFilled),
+      color: color == null && nullToAbsent
+          ? const Value.absent()
+          : Value(color),
+      sortOrder: Value(sortOrder),
+    );
+  }
+
+  factory FeelingRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FeelingRecord(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      title: serializer.fromJson<String>(json['title']),
+      meaning: serializer.fromJson<String?>(json['meaning']),
+      icon: serializer.fromJson<String?>(json['icon']),
+      iconFilled: serializer.fromJson<String?>(json['iconFilled']),
+      color: serializer.fromJson<int?>(json['color']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'title': serializer.toJson<String>(title),
+      'meaning': serializer.toJson<String?>(meaning),
+      'icon': serializer.toJson<String?>(icon),
+      'iconFilled': serializer.toJson<String?>(iconFilled),
+      'color': serializer.toJson<int?>(color),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+    };
+  }
+
+  FeelingRecord copyWith({
+    int? id,
+    String? name,
+    String? title,
+    Value<String?> meaning = const Value.absent(),
+    Value<String?> icon = const Value.absent(),
+    Value<String?> iconFilled = const Value.absent(),
+    Value<int?> color = const Value.absent(),
+    int? sortOrder,
+  }) => FeelingRecord(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    title: title ?? this.title,
+    meaning: meaning.present ? meaning.value : this.meaning,
+    icon: icon.present ? icon.value : this.icon,
+    iconFilled: iconFilled.present ? iconFilled.value : this.iconFilled,
+    color: color.present ? color.value : this.color,
+    sortOrder: sortOrder ?? this.sortOrder,
+  );
+  FeelingRecord copyWithCompanion(FeelingsTableCompanion data) {
+    return FeelingRecord(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      title: data.title.present ? data.title.value : this.title,
+      meaning: data.meaning.present ? data.meaning.value : this.meaning,
+      icon: data.icon.present ? data.icon.value : this.icon,
+      iconFilled: data.iconFilled.present
+          ? data.iconFilled.value
+          : this.iconFilled,
+      color: data.color.present ? data.color.value : this.color,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FeelingRecord(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('title: $title, ')
+          ..write('meaning: $meaning, ')
+          ..write('icon: $icon, ')
+          ..write('iconFilled: $iconFilled, ')
+          ..write('color: $color, ')
+          ..write('sortOrder: $sortOrder')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, name, title, meaning, icon, iconFilled, color, sortOrder);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FeelingRecord &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.title == this.title &&
+          other.meaning == this.meaning &&
+          other.icon == this.icon &&
+          other.iconFilled == this.iconFilled &&
+          other.color == this.color &&
+          other.sortOrder == this.sortOrder);
+}
+
+class FeelingsTableCompanion extends UpdateCompanion<FeelingRecord> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<String> title;
+  final Value<String?> meaning;
+  final Value<String?> icon;
+  final Value<String?> iconFilled;
+  final Value<int?> color;
+  final Value<int> sortOrder;
+  const FeelingsTableCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.title = const Value.absent(),
+    this.meaning = const Value.absent(),
+    this.icon = const Value.absent(),
+    this.iconFilled = const Value.absent(),
+    this.color = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+  });
+  FeelingsTableCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    required String title,
+    this.meaning = const Value.absent(),
+    this.icon = const Value.absent(),
+    this.iconFilled = const Value.absent(),
+    this.color = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+  }) : name = Value(name),
+       title = Value(title);
+  static Insertable<FeelingRecord> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? title,
+    Expression<String>? meaning,
+    Expression<String>? icon,
+    Expression<String>? iconFilled,
+    Expression<int>? color,
+    Expression<int>? sortOrder,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (title != null) 'title': title,
+      if (meaning != null) 'meaning': meaning,
+      if (icon != null) 'icon': icon,
+      if (iconFilled != null) 'icon_filled': iconFilled,
+      if (color != null) 'color': color,
+      if (sortOrder != null) 'sort_order': sortOrder,
+    });
+  }
+
+  FeelingsTableCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<String>? title,
+    Value<String?>? meaning,
+    Value<String?>? icon,
+    Value<String?>? iconFilled,
+    Value<int?>? color,
+    Value<int>? sortOrder,
+  }) {
+    return FeelingsTableCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      title: title ?? this.title,
+      meaning: meaning ?? this.meaning,
+      icon: icon ?? this.icon,
+      iconFilled: iconFilled ?? this.iconFilled,
+      color: color ?? this.color,
+      sortOrder: sortOrder ?? this.sortOrder,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (meaning.present) {
+      map['meaning'] = Variable<String>(meaning.value);
+    }
+    if (icon.present) {
+      map['icon'] = Variable<String>(icon.value);
+    }
+    if (iconFilled.present) {
+      map['icon_filled'] = Variable<String>(iconFilled.value);
+    }
+    if (color.present) {
+      map['color'] = Variable<int>(color.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FeelingsTableCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('title: $title, ')
+          ..write('meaning: $meaning, ')
+          ..write('icon: $icon, ')
+          ..write('iconFilled: $iconFilled, ')
+          ..write('color: $color, ')
+          ..write('sortOrder: $sortOrder')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4056,6 +4540,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $OnboardingTableTable onboardingTable = $OnboardingTableTable(
     this,
   );
+  late final $FeelingsTableTable feelingsTable = $FeelingsTableTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4070,6 +4555,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     goalTopicsTable,
     generalWhysTable,
     onboardingTable,
+    feelingsTable,
   ];
 }
 
@@ -6289,6 +6775,268 @@ typedef $$OnboardingTableTableProcessedTableManager =
       OnboardingRecord,
       PrefetchHooks Function()
     >;
+typedef $$FeelingsTableTableCreateCompanionBuilder =
+    FeelingsTableCompanion Function({
+      Value<int> id,
+      required String name,
+      required String title,
+      Value<String?> meaning,
+      Value<String?> icon,
+      Value<String?> iconFilled,
+      Value<int?> color,
+      Value<int> sortOrder,
+    });
+typedef $$FeelingsTableTableUpdateCompanionBuilder =
+    FeelingsTableCompanion Function({
+      Value<int> id,
+      Value<String> name,
+      Value<String> title,
+      Value<String?> meaning,
+      Value<String?> icon,
+      Value<String?> iconFilled,
+      Value<int?> color,
+      Value<int> sortOrder,
+    });
+
+class $$FeelingsTableTableFilterComposer
+    extends Composer<_$AppDatabase, $FeelingsTableTable> {
+  $$FeelingsTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get meaning => $composableBuilder(
+    column: $table.meaning,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get icon => $composableBuilder(
+    column: $table.icon,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get iconFilled => $composableBuilder(
+    column: $table.iconFilled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$FeelingsTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $FeelingsTableTable> {
+  $$FeelingsTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get meaning => $composableBuilder(
+    column: $table.meaning,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get icon => $composableBuilder(
+    column: $table.icon,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get iconFilled => $composableBuilder(
+    column: $table.iconFilled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$FeelingsTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FeelingsTableTable> {
+  $$FeelingsTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get meaning =>
+      $composableBuilder(column: $table.meaning, builder: (column) => column);
+
+  GeneratedColumn<String> get icon =>
+      $composableBuilder(column: $table.icon, builder: (column) => column);
+
+  GeneratedColumn<String> get iconFilled => $composableBuilder(
+    column: $table.iconFilled,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get color =>
+      $composableBuilder(column: $table.color, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+}
+
+class $$FeelingsTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FeelingsTableTable,
+          FeelingRecord,
+          $$FeelingsTableTableFilterComposer,
+          $$FeelingsTableTableOrderingComposer,
+          $$FeelingsTableTableAnnotationComposer,
+          $$FeelingsTableTableCreateCompanionBuilder,
+          $$FeelingsTableTableUpdateCompanionBuilder,
+          (
+            FeelingRecord,
+            BaseReferences<_$AppDatabase, $FeelingsTableTable, FeelingRecord>,
+          ),
+          FeelingRecord,
+          PrefetchHooks Function()
+        > {
+  $$FeelingsTableTableTableManager(_$AppDatabase db, $FeelingsTableTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FeelingsTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FeelingsTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FeelingsTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String?> meaning = const Value.absent(),
+                Value<String?> icon = const Value.absent(),
+                Value<String?> iconFilled = const Value.absent(),
+                Value<int?> color = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+              }) => FeelingsTableCompanion(
+                id: id,
+                name: name,
+                title: title,
+                meaning: meaning,
+                icon: icon,
+                iconFilled: iconFilled,
+                color: color,
+                sortOrder: sortOrder,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                required String title,
+                Value<String?> meaning = const Value.absent(),
+                Value<String?> icon = const Value.absent(),
+                Value<String?> iconFilled = const Value.absent(),
+                Value<int?> color = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+              }) => FeelingsTableCompanion.insert(
+                id: id,
+                name: name,
+                title: title,
+                meaning: meaning,
+                icon: icon,
+                iconFilled: iconFilled,
+                color: color,
+                sortOrder: sortOrder,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FeelingsTableTable, FeelingRecord>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $FeelingsTableTable,
+                    FeelingRecord
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$FeelingsTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FeelingsTableTable,
+      FeelingRecord,
+      $$FeelingsTableTableFilterComposer,
+      $$FeelingsTableTableOrderingComposer,
+      $$FeelingsTableTableAnnotationComposer,
+      $$FeelingsTableTableCreateCompanionBuilder,
+      $$FeelingsTableTableUpdateCompanionBuilder,
+      (
+        FeelingRecord,
+        BaseReferences<_$AppDatabase, $FeelingsTableTable, FeelingRecord>,
+      ),
+      FeelingRecord,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -6311,4 +7059,6 @@ class $AppDatabaseManager {
       $$GeneralWhysTableTableTableManager(_db, _db.generalWhysTable);
   $$OnboardingTableTableTableManager get onboardingTable =>
       $$OnboardingTableTableTableManager(_db, _db.onboardingTable);
+  $$FeelingsTableTableTableManager get feelingsTable =>
+      $$FeelingsTableTableTableManager(_db, _db.feelingsTable);
 }

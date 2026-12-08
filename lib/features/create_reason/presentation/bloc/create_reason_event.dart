@@ -71,15 +71,6 @@ class PurposeChangedEvent extends CreateReasonEvent {
   List<Object?> get props => [text];
 }
 
-/// The microphone started or stopped listening on a text step.
-class DictationChangedEvent extends CreateReasonEvent {
-  final bool listening;
-
-  const DictationChangedEvent(this.listening);
-
-  @override
-  List<Object?> get props => [listening];
-}
 
 /// The user chose a voice (tapping its row or its play button).
 class VoiceSelectedEvent extends CreateReasonEvent {
@@ -114,16 +105,6 @@ class SoundSelectedEvent extends CreateReasonEvent {
 
   @override
   List<Object?> get props => [soundId];
-}
-
-/// The user chose a length (seconds).
-class LengthSelectedEvent extends CreateReasonEvent {
-  final int seconds;
-
-  const LengthSelectedEvent(this.seconds);
-
-  @override
-  List<Object?> get props => [seconds];
 }
 
 /// "Create Goal" on the last step: save the goal. [obstacle]: what gets in the way of

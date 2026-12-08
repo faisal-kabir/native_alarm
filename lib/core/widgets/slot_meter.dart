@@ -1,34 +1,39 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../core/theme/app_color.dart';
-import '../../../../core/widgets/app_svg_icon.dart';
-import '../../../../gen/assets.gen.dart';
-import '../../../../main.dart';
+import '../../gen/assets.gen.dart';
+import '../../main.dart';
+import '../theme/app_color.dart';
+import 'app_svg_icon.dart';
 
 /// "▬ ▬ ▬  Up to 3 ⓘ": one pill per alarm place, then the limit; once there is an
 /// alarm, the used places are white and it reads "1 of 3"; full, a check and white
 /// "3 of 3" (a finished state, not a refusal); then an info icon. Tapping it explains
-/// the limit.
+/// the limit. Many places (the ten goals) are drawn as narrower pills.
 class SlotMeter extends StatelessWidget {
   const SlotMeter({
     super.key,
     required this.used,
     required this.total,
+    required this.semanticLabel,
     this.onTap,
   });
 
   final int used;
   final int total;
+
+  /// What a screen reader says ("Up to 3 alarms").
+  final String semanticLabel;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final strings = appLanguage(context);
     final full = used >= total;
+    final many = total > 5;
     return Semantics(
       button: true,
-      label: strings.my_alarms_slot_meter_semantics(total),
+      label: semanticLabel,
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -39,9 +44,9 @@ class SlotMeter extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               for (var i = 0; i < total; i++) ...[
-                if (i > 0) SizedBox(width: 5.w),
+                if (i > 0) SizedBox(width: many ? 3.w : 5.w),
                 Container(
-                  width: 14.w,
+                  width: many ? 6.w : 14.w,
                   height: 5.h,
                   decoration: BoxDecoration(
                     color: i < used ? AppColor.white : AppColor.slotFree,
@@ -60,8 +65,8 @@ class SlotMeter extends StatelessWidget {
               ],
               Text(
                 used == 0
-                    ? strings.my_alarms_slot_meter_label(total)
-                    : strings.my_alarms_slot_meter_used(used, total),
+                    ? strings.slot_meter_label(total)
+                    : strings.slot_meter_used(used, total),
                 style: appTheme(context).textTheme.labelLarge!
                     .copyWith(color: full ? AppColor.white : null),
               ),

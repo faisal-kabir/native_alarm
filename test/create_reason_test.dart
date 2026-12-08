@@ -5,9 +5,6 @@ import 'package:eala/core/router/app_router.dart';
 import 'package:eala/core/router/route_names.dart';
 import 'package:eala/core/widgets/add_card.dart';
 import 'package:eala/core/widgets/pill_button.dart';
-import 'package:eala/core/widgets/play_button.dart';
-import 'package:eala/core/widgets/select_list_skeleton.dart';
-import 'package:eala/core/widgets/sliding_border.dart';
 import 'package:eala/features/create_alarm/presentation/pages/create_alarm_page.dart';
 import 'package:eala/features/create_reason/presentation/bloc/create_reason_bloc.dart';
 import 'package:eala/features/create_reason/presentation/bloc/create_reason_event.dart';
@@ -15,20 +12,21 @@ import 'package:eala/features/create_reason/presentation/bloc/create_reason_stat
 import 'package:eala/features/create_reason/presentation/pages/create_reason_page.dart';
 import 'package:eala/features/create_reason/presentation/pages/reason_ready_page.dart';
 import 'package:eala/features/create_reason/presentation/widgets/reason_name_field.dart';
-import 'package:eala/features/create_reason/presentation/widgets/select_sound_step.dart';
-import 'package:eala/features/create_reason/presentation/widgets/voice_row.dart';
+import 'package:eala/features/alarm/domain/entities/alarm.dart';
 import 'package:eala/features/goal_topic/domain/entities/goal_topic.dart';
+import 'package:eala/features/onboarding/presentation/widgets/voice_tone_picker.dart';
 import 'package:eala/features/goal_topic/domain/usecases/refresh_goal_topics_usecase.dart';
 import 'package:eala/features/goal_topic/domain/usecases/watch_general_whys_usecase.dart';
 import 'package:eala/features/goal_topic/domain/usecases/watch_goal_topics_usecase.dart';
+import 'package:eala/features/reasons/domain/entities/reason.dart';
 import 'package:eala/features/reasons/domain/entities/reason_draft.dart';
 import 'package:eala/features/reasons/domain/usecases/create_reason_usecase.dart';
 import 'package:eala/features/reasons/domain/usecases/update_reason_usecase.dart';
+import 'package:eala/features/reasons/presentation/pages/reasons_page.dart';
 import 'package:eala/features/reasons/presentation/widgets/reason_row.dart';
 import 'package:eala/features/sound/domain/entities/sound_type.dart';
 import 'package:eala/features/sound/domain/usecases/get_sound_types_usecase.dart';
 import 'package:eala/features/voice/domain/entities/voice.dart';
-import 'package:eala/features/voice/domain/entities/voice_group.dart';
 import 'package:eala/features/voice/domain/usecases/refresh_voices_usecase.dart';
 import 'package:eala/features/voice/domain/usecases/watch_voices_usecase.dart';
 import 'package:eala/main.dart';
@@ -324,7 +322,7 @@ void main() {
       });
       tearDown(() => bloc.close());
 
-      test('needs 12 characters and 2 words; the mic holds Continue', () async {
+      test('needs a goal long enough to continue', () async {
         expect(bloc.state.stepIndex, CreateReasonState.purposeStep);
         bloc.add(const PurposeChangedEvent('Run'));
         await settle();
@@ -332,9 +330,6 @@ void main() {
         bloc.add(const PurposeChangedEvent('Run a 5K by spring'));
         await settle();
         expect(bloc.state.canContinue, isTrue);
-        bloc.add(const DictationChangedEvent(true));
-        await settle();
-        expect(bloc.state.canContinue, isFalse);
       });
 
       test(
@@ -355,7 +350,7 @@ void main() {
       });
     });
 
-    group('why (step 3, optional)', () {
+    group('why (step 3)', () {
       late CreateReasonBloc bloc;
       setUp(() async {
         bloc = buildBloc(savedTopics())
@@ -368,14 +363,11 @@ void main() {
       });
       tearDown(() => bloc.close());
 
-      test('empty reads Skip for now; a little text is held back', () async {
+      test('is asked for, as in onboarding: a little text is held back', () async {
         expect(bloc.state.stepIndex, CreateReasonState.matterStep);
-        expect(bloc.state.continueSkips, isTrue);
-        expect(bloc.state.canContinue, isTrue);
+        expect(bloc.state.canContinue, isFalse);
         bloc.add(const MatterChangedEvent('Because'));
         await settle();
-        expect(bloc.state.continueSkips, isFalse);
-        expect(bloc.state.matterTooShort, isTrue);
         expect(bloc.state.canContinue, isFalse);
         bloc.add(const MatterChangedEvent('I want more energy'));
         await settle();
@@ -383,7 +375,7 @@ void main() {
       });
     });
 
-    group('voice and sound (steps 4 and 5)', () {
+    group('voice and tone (step 4, the last)', () {
       late CreateReasonBloc bloc;
       late FakeReasonRepository reasons;
 
@@ -396,6 +388,7 @@ void main() {
           ..add(const NextStepEvent())
           ..add(const PurposeChangedEvent('Be kind to myself today'))
           ..add(const NextStepEvent())
+          ..add(const MatterChangedEvent('I want more energy'))
           ..add(const NextStepEvent());
         await settle();
         await settle();
@@ -412,17 +405,17 @@ void main() {
       });
       tearDown(() => bloc.close());
 
-      test('voice comes after why; Continue needs a chosen voice', () async {
+      test('voice comes after why, the first chosen until another is', () async {
         await toVoiceStep();
         expect(bloc.state.stepIndex, CreateReasonState.voiceStep);
-        expect(bloc.state.canContinue, isFalse);
+        expect(bloc.state.selectedVoice, calm);
+        expect(bloc.state.canContinue, isTrue);
         bloc.add(const VoiceSelectedEvent(99));
         await settle();
-        expect(bloc.state.selectedVoice, isNull);
+        expect(bloc.state.selectedVoice, calm);
         bloc.add(const VoiceSelectedEvent(2));
         await settle();
         expect(bloc.state.selectedVoice, bold);
-        expect(bloc.state.canContinue, isTrue);
       });
 
       test('a voice the server removed is no longer chosen', () async {
@@ -437,28 +430,18 @@ void main() {
         await other.close();
       });
 
-      test(
-        'the first tone is chosen until another is picked; 30 s by default',
-        () async {
-          await toVoiceStep();
-          expect(bloc.state.selectedSound, encouraging);
-          expect(bloc.state.lengthSeconds, 30);
-          bloc.add(const SoundSelectedEvent(2));
-          bloc.add(const LengthSelectedEvent(45));
-          bloc.add(const LengthSelectedEvent(99));
-          await settle();
-          expect(bloc.state.selectedSound?.sample, 'Slow down, breathe.');
-          expect(bloc.state.lengthSeconds, 45);
-        },
-      );
+      test('the first tone is chosen until another is picked', () async {
+        await toVoiceStep();
+        expect(bloc.state.selectedSound, encouraging);
+        bloc.add(const SoundSelectedEvent(2));
+        bloc.add(const SoundSelectedEvent(99));
+        await settle();
+        expect(bloc.state.selectedSound, calmSound);
+      });
 
       test('Create saves the goal named after its topic', () async {
         await toVoiceStep();
-        bloc
-          ..add(const VoiceSelectedEvent(1))
-          ..add(const NextStepEvent())
-          ..add(const LengthSelectedEvent(45))
-          ..add(const CreateReasonSubmittedEvent());
+        bloc.add(const CreateReasonSubmittedEvent());
         await settle();
         await settle();
         expect(bloc.state.saveStatus, SaveStatus.saved);
@@ -470,9 +453,10 @@ void main() {
             topic: 'Grief',
             focus: GoalFocus.gentle,
             purpose: 'Be kind to myself today',
+            why: 'I want more energy',
             soundTypeId: 1,
             voiceId: 1,
-            lengthSeconds: 45,
+            lengthSeconds: AppConstant.defaultReasonLengthSeconds,
           ),
         );
         expect(bloc.state.createdReason?.name, 'Grief');
@@ -481,10 +465,7 @@ void main() {
       test('a failed save says so and can be tried again', () async {
         reasons.offline = true;
         await toVoiceStep();
-        bloc
-          ..add(const VoiceSelectedEvent(1))
-          ..add(const NextStepEvent())
-          ..add(const CreateReasonSubmittedEvent());
+        bloc.add(const CreateReasonSubmittedEvent());
         await settle();
         await settle();
         expect(bloc.state.saveStatus, SaveStatus.failed);
@@ -514,9 +495,10 @@ void main() {
       FakeVoiceRepository? voiceRepo,
       FakeSoundRepository? soundRepo,
       FakeReasonRepository? reasons,
+      FakeAlarmRepository? alarms,
     }) async {
       await registerFakeAlarmDependencies(
-        FakeAlarmRepository(),
+        alarms ?? FakeAlarmRepository(),
         goalTopicRepository: topicRepo ?? savedTopics(),
         voiceRepository: voiceRepo,
         soundRepository: soundRepo,
@@ -540,7 +522,87 @@ void main() {
     bool continueEnabled(WidgetTester tester) =>
         tester.widget<PillButton>(find.byType(PillButton)).enabled;
 
-    testWidgets('opens on the topic step: skeleton first, then the chips', (
+    group('the goals list', () {
+      Reason goal(int id) => Reason(
+        id: id,
+        name: 'Goal $id',
+        lengthSeconds: 45,
+        soundTypeId: 1,
+        voiceId: 1,
+      );
+
+      Future<void> openList(
+        WidgetTester tester,
+        List<Reason> goals, {
+        FakeAlarmRepository? alarms,
+      }) async {
+        await registerFakeAlarmDependencies(
+          alarms ?? FakeAlarmRepository(),
+          goalTopicRepository: savedTopics(),
+          reasonRepository: FakeReasonRepository(goals),
+        );
+        await tester.pumpWidget(const MyApp());
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Goal').first);
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('"All goals" with its meter, which explains the places', (
+        tester,
+      ) async {
+        await openList(tester, [goal(1), goal(2)]);
+        expect(find.text('All goals'), findsOneWidget);
+        expect(find.text('2 of 10'), findsOneWidget);
+        await tester.tap(find.text('2 of 10'));
+        await tester.pumpAndSettle();
+        expect(find.text('How goals work'), findsOneWidget);
+        await tester.tap(find.text('Got it'));
+        await tester.pumpAndSettle();
+        expect(find.text('How goals work'), findsNothing);
+      });
+
+      testWidgets('with ten goals, New Goal says how to free a place', (
+        tester,
+      ) async {
+        await openList(tester, [for (var i = 1; i <= 10; i++) goal(i)]);
+        await tester.scrollUntilVisible(
+          find.byType(AddCard),
+          200,
+          scrollable: find
+              .descendant(
+                of: find.byType(ReasonsPage),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        await tester.tap(find.byType(AddCard));
+        await tester.pumpAndSettle();
+        expect(find.text('You have 10 goals'), findsOneWidget);
+        expect(find.byType(CreateReasonPage), findsNothing);
+      });
+
+      testWidgets('alarm on first, then alarm off, then the rest', (
+        tester,
+      ) async {
+        Alarm alarm(String id, int reasonId, {required bool on}) => Alarm(
+          id: id,
+          enabled: on,
+          time: DateTime(2026, 11, 9, 6, 30),
+          audioTrackId: 'morning_message',
+          ringtoneId: 'default',
+          reasonId: reasonId,
+        );
+        final alarms = FakeAlarmRepository()
+          ..store['a'] = alarm('a', 3, on: false)
+          ..store['b'] = alarm('b', 2, on: true);
+        await openList(tester, [goal(1), goal(2), goal(3)], alarms: alarms);
+        double top(String name) => tester.getTopLeft(find.text(name)).dy;
+        expect(top('Goal 2'), lessThan(top('Goal 3')));
+        expect(top('Goal 3'), lessThan(top('Goal 1')));
+      });
+    });
+
+    testWidgets('opens on the topic step: the chips once they arrive', (
       tester,
     ) async {
       final answer = Completer<void>();
@@ -552,14 +614,12 @@ void main() {
         ),
       );
       await tester.pump(const Duration(seconds: 1));
-      expect(find.textContaining('wake up for'), findsOneWidget);
-      expect(find.byType(SelectListSkeleton), findsOneWidget);
+      expect(find.textContaining('goal'), findsOneWidget);
       expect(find.text('Getting fit'), findsNothing);
 
       answer.complete();
       await tester.pump();
       await tester.pump(const Duration(seconds: 2));
-      expect(find.byType(SelectListSkeleton), findsNothing);
       expect(find.text('Getting fit'), findsOneWidget);
       expect(find.text('Grief'), findsOneWidget);
       expect(find.text('My family'), findsOneWidget);
@@ -590,8 +650,8 @@ void main() {
       expect(continueEnabled(tester), isTrue);
       expect(
         tester.widget<TextField>(find.byType(TextField)).controller!.text,
-        isEmpty,
-        reason: 'a chip does not write into the field',
+        'Getting fit',
+        reason: 'a picked chip is written into the line',
       );
 
       await tester.enterText(find.byType(TextField), 'Surf');
@@ -599,18 +659,13 @@ void main() {
       expect(continueEnabled(tester), isTrue);
     });
 
-    testWidgets('typing is a search: matches come first, the rest stay', (
-      tester,
-    ) async {
+    testWidgets('typing is a search: only the matches stay', (tester) async {
       await openPage(tester);
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'gym');
       await tester.pumpAndSettle();
-      expect(
-        tester.getTopLeft(find.text('Getting fit')).dy,
-        lessThanOrEqualTo(tester.getTopLeft(find.text('Grief')).dy),
-      );
-      expect(find.text('Grief'), findsOneWidget, reason: 'still there to tap');
+      expect(find.text('Getting fit'), findsOneWidget);
+      expect(find.text('Grief'), findsNothing);
     });
 
     testWidgets('back on the first step closes the page', (tester) async {
@@ -634,7 +689,7 @@ void main() {
         'a chip\'s three goals are suggested; picking fills the field',
         (tester) async {
           await toGoalStep(tester, 'Getting fit');
-          expect(find.textContaining('working toward'), findsOneWidget);
+          expect(find.textContaining('exactly do you'), findsOneWidget);
           for (final goal in fit.goals) {
             expect(find.text(goal), findsOneWidget);
           }
@@ -657,7 +712,7 @@ void main() {
         await tester.enterText(find.byType(TextField), 'My garden');
         await tester.pumpAndSettle();
         await tapContinue(tester);
-        expect(find.textContaining('working toward'), findsOneWidget);
+        expect(find.textContaining('exactly do you'), findsOneWidget);
         for (final chip in topics) {
           for (final goal in chip.goals) {
             expect(find.text(goal), findsNothing);
@@ -665,7 +720,7 @@ void main() {
         }
       });
 
-      testWidgets('why: the chip\'s own whys, and Skip for now', (
+      testWidgets('why: the chip\'s own whys; Continue waits for one', (
         tester,
       ) async {
         await toGoalStep(tester, 'Getting fit');
@@ -676,7 +731,7 @@ void main() {
         for (final why in fit.whys) {
           expect(find.text(why), findsOneWidget);
         }
-        expect(find.text('Skip for now'), findsOneWidget);
+        expect(continueEnabled(tester), isFalse);
       });
 
       testWidgets('why for own words: the three general whys', (tester) async {
@@ -699,159 +754,42 @@ void main() {
         await toGoalStep(tester, 'Getting fit');
         await tester.tap(find.bySemanticsLabel('Back'));
         await tester.pumpAndSettle();
-        expect(find.textContaining('wake up for'), findsOneWidget);
+        expect(find.textContaining('goal'), findsOneWidget);
         expect(continueEnabled(tester), isTrue);
       });
     });
 
-    group('voice step', () {
-      const warm = VoiceGroup(
-        id: 1,
-        title: 'Warm',
-        description: 'Kind, and on your side',
-      );
-      const calmGroup = VoiceGroup(id: 2, title: 'Calm', description: 'Steady');
+    group('voice and tone step', () {
       const astra = Voice(
         id: 1,
         name: 'Astra',
         voiceId: 'a',
-        audio: 'audio/astra.mp3',
-        group: warm,
-        groupId: 1,
         gender: 'Female',
         accent: 'American',
-        traits: 'Warm · Encouraging',
       );
       const orion = Voice(
         id: 2,
         name: 'Orion',
         voiceId: 'o',
-        audio: 'audio/orion.mp3',
-        group: calmGroup,
-        groupId: 2,
         gender: 'Male',
         accent: 'British',
-        traits: 'Calm',
       );
 
-      Finder playOf(String name) => find.descendant(
-        of: find.ancestor(of: find.text(name), matching: find.byType(VoiceRow)),
-        matching: find.byType(PlayButton),
-      );
-
-      Future<void> toVoiceStep(WidgetTester tester) async {
-        await openPage(
-          tester,
-          voiceRepo: FakeVoiceRepository(
-            saved: [orion, astra],
-            server: [orion, astra],
-          ),
-        );
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Getting fit'));
-        await tester.pumpAndSettle();
-        await tapContinue(tester);
-        await tester.enterText(
-          find.byType(TextField),
-          'Sleep well every night',
-        );
-        await tester.pumpAndSettle();
-        await tapContinue(tester);
-        await tapContinue(tester); // why: Skip for now
-      }
-
-      testWidgets('voices sit under their group headings, in group order', (
-        tester,
-      ) async {
-        await toVoiceStep(tester);
-        expect(find.textContaining('Who should'), findsOneWidget);
-        expect(find.text('Warm'), findsOneWidget);
-        expect(find.text('Kind, and on your side'), findsOneWidget);
-        expect(find.text('Calm'), findsOneWidget);
-        expect(find.text('Female · American · Warm'), findsOneWidget);
-        expect(find.text('Male · British · Calm'), findsOneWidget);
-        expect(
-          tester.getTopLeft(find.text('Astra')).dy,
-          lessThan(tester.getTopLeft(find.text('Orion')).dy),
-        );
-        expect(continueEnabled(tester), isFalse);
-      });
-
-      testWidgets('choosing moves the one border across groups', (
-        tester,
-      ) async {
-        await toVoiceStep(tester);
-        final border = tester.state<SlidingBorderScopeState>(
-          find.byType(SlidingBorderScope),
-        );
-        await tester.tap(find.text('Astra'));
-        await tester.pumpAndSettle();
-        final first = border.indicatorRect!;
-        await tester.tap(find.text('Orion'));
-        await tester.pumpAndSettle();
-        expect(border.indicatorRect!.top, greaterThan(first.top));
-        expect(continueEnabled(tester), isTrue);
-      });
-
-      testWidgets(
-        'play plays the sample (base URL added), shows it playing, and stops',
-        (tester) async {
-          await toVoiceStep(tester);
-          await tester.tap(playOf('Astra'));
-          await tester.pump();
-          await tester.pump(const Duration(milliseconds: 300));
-
-          final player = lastFakeSamplePlayer!;
-          expect(player.played, ['${AppConstant.baseUrl}audio/astra.mp3']);
-          expect(tester.widget<PlayButton>(playOf('Astra')).playing, isTrue);
-          expect(
-            tester.widget<PlayButton>(playOf('Astra')).label,
-            'Stop Astra',
-          );
-          expect(continueEnabled(tester), isTrue);
-
-          await tester.tap(playOf('Astra'));
-          await tester.pump(const Duration(milliseconds: 300));
-          expect(player.stops, 1);
-          expect(tester.widget<PlayButton>(playOf('Astra')).playing, isFalse);
-        },
-      );
-
-      testWidgets('a sample that cannot play says so', (tester) async {
-        await toVoiceStep(tester);
-        lastFakeSamplePlayer!.fail = true;
-        await tester.tap(playOf('Astra'));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-        expect(tester.widget<PlayButton>(playOf('Astra')).playing, isFalse);
-        expect(find.textContaining('Couldn’t play this voice'), findsOneWidget);
-      });
-
-      testWidgets('leaving the step stops and releases the player', (
-        tester,
-      ) async {
-        await toVoiceStep(tester);
-        final player = lastFakeSamplePlayer!;
-        await tester.tap(find.bySemanticsLabel('Back'));
-        await tester.pumpAndSettle();
-        expect(player.disposed, isTrue);
-      });
-    });
-
-    group('tone step', () {
-      const astra = Voice(id: 1, name: 'Astra', voiceId: 'a');
-
-      Future<void> toToneStep(
+      Future<void> toVoiceStep(
         WidgetTester tester, {
-        List<SoundType> sounds = const [encouraging, calmSound],
         FakeReasonRepository? reasons,
+        FakeAlarmRepository? alarms,
         String chip = 'Getting fit',
       }) async {
         await openPage(
           tester,
-          voiceRepo: FakeVoiceRepository(saved: [astra], server: [astra]),
-          soundRepo: FakeSoundRepository(sounds: sounds),
+          voiceRepo: FakeVoiceRepository(
+            saved: [astra, orion],
+            server: [astra, orion],
+          ),
+          soundRepo: FakeSoundRepository(sounds: [encouraging, calmSound]),
           reasons: reasons,
+          alarms: alarms,
         );
         await tester.pumpAndSettle();
         await tester.tap(find.text(chip));
@@ -863,161 +801,68 @@ void main() {
         );
         await tester.pumpAndSettle();
         await tapContinue(tester);
-        await tapContinue(tester); // why: Skip for now
-        await tester.tap(find.text('Astra'));
+        await tester.enterText(find.byType(TextField), 'I want my energy back');
         await tester.pumpAndSettle();
         await tapContinue(tester);
       }
 
-      testWidgets(
-        'first tone chosen, its own example, description and lengths',
-        (tester) async {
-          await toToneStep(tester);
-          expect(find.textContaining('sound'), findsWidgets);
-          expect(find.text('Example'), findsOneWidget);
-          expect(find.text('You'), findsOneWidget); // word by word
-          expect(find.text('Positive, warm and uplifting.'), findsOneWidget);
-          expect(find.text('LENGTH'), findsOneWidget);
-          expect(find.text('30 sec'), findsOneWidget);
-          expect(find.text('45 sec'), findsOneWidget);
-          final pill = tester.widget<PillButton>(find.byType(PillButton));
-          expect(pill.label, 'Create Goal');
-          expect(pill.enabled, isTrue);
-        },
-      );
-
-      testWidgets('another tone shows its own example at once (no loading)', (
+      testWidgets('who wakes you: the voices, the tones, Create Goal ready', (
         tester,
       ) async {
-        await toToneStep(tester);
-        await tester.tap(find.bySemanticsLabel('Calm'));
-        await tester.pump();
-        await tester.pump(const Duration(seconds: 1));
-        expect(find.text('You'), findsNothing);
-        expect(find.text('Slow'), findsOneWidget);
-        expect(find.text('Calm, peaceful and reassuring.'), findsOneWidget);
+        await toVoiceStep(tester);
+        expect(find.byType(VoiceTonePicker), findsOneWidget);
+        expect(find.text('Astra'), findsOneWidget);
+        expect(find.text('Female · American'), findsOneWidget);
+        expect(find.text('Orion'), findsOneWidget);
+        expect(find.text('Encouraging'), findsOneWidget);
+        expect(find.text('Calm'), findsOneWidget);
+        final pill = tester.widget<PillButton>(find.byType(PillButton));
+        expect(pill.label, 'Create Goal');
+        expect(pill.enabled, isTrue);
       });
 
-      // The step itself is a PageView too: this is the card's.
-      final tonePager = find.descendant(
-        of: find.byType(SelectSoundStep),
-        matching: find.byType(PageView),
-      );
-
-      List<double> dotWidths(WidgetTester tester) => [
-        for (final e in find.byType(AnimatedContainer).evaluate())
-          if (tester.getSize(find.byWidget(e.widget)).height < 12)
-            tester.getSize(find.byWidget(e.widget)).width,
-      ];
-
-      testWidgets('the card is a PageView with one page dot per tone', (
+      testWidgets('leaving the step stops and releases the player', (
         tester,
       ) async {
-        await toToneStep(tester);
-        expect(tonePager, findsOneWidget);
-        final dots = dotWidths(tester);
-        expect(dots.length, 2);
-        expect(dots[0], greaterThan(dots[1]), reason: 'the first is current');
-      });
-
-      testWidgets('swiping the card chooses the next tone, dots follow', (
-        tester,
-      ) async {
-        await toToneStep(tester);
-        await tester.drag(tonePager, const Offset(-400, 0));
+        await toVoiceStep(tester);
+        final player = lastFakeSamplePlayer!;
+        await tester.tap(find.bySemanticsLabel('Back'));
         await tester.pumpAndSettle();
-        expect(find.text('Slow'), findsOneWidget);
-        expect(find.text('You'), findsNothing);
-        expect(find.text('Calm, peaceful and reassuring.'), findsOneWidget);
-        final dots = dotWidths(tester);
-        expect(dots[1], greaterThan(dots[0]), reason: 'the second is current');
-
-        await tester.drag(tonePager, const Offset(400, 0));
+        await tester.tap(find.bySemanticsLabel('Back'));
         await tester.pumpAndSettle();
-        expect(find.text('You'), findsOneWidget);
-        expect(find.text('Positive, warm and uplifting.'), findsOneWidget);
-      });
-
-      testWidgets('a swipe is the same choice as a dial: it is what is saved', (
-        tester,
-      ) async {
-        final reasons = FakeReasonRepository(
-          const [],
-          const [],
-          const [encouraging, calmSound],
-          const [astra],
-        );
-        await toToneStep(tester, reasons: reasons);
-        await tester.drag(tonePager, const Offset(-400, 0));
+        await tester.tap(find.bySemanticsLabel('Back'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Create Goal'));
+        await tester.tap(find.bySemanticsLabel('Back'));
         await tester.pumpAndSettle();
-        expect(reasons.created.single.draft.soundTypeId, 2);
-      });
-
-      testWidgets('a short drag springs back and chooses nothing', (
-        tester,
-      ) async {
-        await toToneStep(tester);
-        await tester.drag(tonePager, const Offset(-40, 0));
-        await tester.pumpAndSettle();
-        expect(find.text('You'), findsOneWidget);
-        expect(find.text('Slow'), findsNothing);
-      });
-
-      testWidgets('the card keeps its height whichever tone shows', (
-        tester,
-      ) async {
-        await toToneStep(tester);
-        final first = tester.getSize(tonePager).height;
-        await tester.tap(find.bySemanticsLabel('Calm'));
-        await tester.pumpAndSettle();
-        expect(tester.getSize(tonePager).height, first);
-      });
-
-      testWidgets('a single tone has no dots', (tester) async {
-        await toToneStep(tester, sounds: const [encouraging]);
-        expect(dotWidths(tester), isEmpty);
-      });
-
-      testWidgets('the example is the tone\'s, whatever the topic', (
-        tester,
-      ) async {
-        await toToneStep(tester, chip: 'Grief');
-        expect(find.text('You'), findsOneWidget);
-      });
-
-      testWidgets('a tone with no sample yet shows an empty letter', (
-        tester,
-      ) async {
-        await toToneStep(
-          tester,
-          sounds: const [SoundType(id: 1, title: 'Plain')],
-        );
-        expect(find.text('Example'), findsOneWidget);
-        expect(find.text('You'), findsNothing);
-        expect(continueEnabled(tester), isTrue);
-      });
-
-      testWidgets('the length note follows the chosen box', (tester) async {
-        await toToneStep(tester);
-        await tester.tap(find.text('45 sec'));
-        await tester.pumpAndSettle();
-        expect(find.text('A full thought, not a ramble.'), findsOneWidget);
+        expect(find.byType(CreateReasonPage), findsNothing);
+        expect(player.disposed, isTrue);
       });
 
       group('save and ready', () {
         Future<FakeReasonRepository> toReady(
           WidgetTester tester, {
           String chip = 'Getting fit',
+          FakeAlarmRepository? alarms,
+          bool pickOthers = false,
         }) async {
           final reasons = FakeReasonRepository(
             const [],
             const [],
             const [encouraging, calmSound],
-            const [astra],
+            const [astra, orion],
           );
-          await toToneStep(tester, reasons: reasons, chip: chip);
+          await toVoiceStep(
+            tester,
+            reasons: reasons,
+            chip: chip,
+            alarms: alarms,
+          );
+          if (pickOthers) {
+            await tester.tap(find.text('Orion'));
+            await tester.pumpAndSettle();
+            await tester.tap(find.text('Calm'));
+            await tester.pumpAndSettle();
+          }
           await tester.tap(find.text('Create Goal'));
           await tester.pumpAndSettle();
           return reasons;
@@ -1034,9 +879,10 @@ void main() {
             const ReasonDraft(
               topic: 'Getting fit',
               purpose: 'Sleep well every night',
+              why: 'I want my energy back',
               soundTypeId: 1,
               voiceId: 1,
-              lengthSeconds: 30,
+              lengthSeconds: AppConstant.defaultReasonLengthSeconds,
             ),
           );
 
@@ -1050,6 +896,15 @@ void main() {
           expect(find.text('Sleep well every night'), findsOneWidget);
           expect(find.text('Astra'), findsOneWidget);
           expect(find.text('Encouraging'), findsOneWidget);
+        });
+
+        testWidgets('the voice and tone picked are what is saved', (
+          tester,
+        ) async {
+          final reasons = await toReady(tester, pickOthers: true);
+          final draft = reasons.created.single.draft;
+          expect(draft.voiceId, 2);
+          expect(draft.soundTypeId, 2);
         });
 
         testWidgets('a gentle chip is saved gentle', (tester) async {
@@ -1123,6 +978,28 @@ void main() {
           expect(find.text('Getting fit'), findsWidgets);
         });
 
+        testWidgets('every alarm place taken: one Done, back to the list', (
+          tester,
+        ) async {
+          final alarms = FakeAlarmRepository();
+          for (final id in ['a', 'b', 'c']) {
+            alarms.store[id] = Alarm(
+              id: id,
+              enabled: true,
+              time: DateTime(2026, 11, 9, 6, 30),
+              audioTrackId: 'morning_message',
+              ringtoneId: 'default',
+            );
+          }
+          await toReady(tester, alarms: alarms);
+          expect(find.text('Use with alarm'), findsNothing);
+          expect(find.text('Save for later'), findsNothing);
+          await tester.tap(find.text('Done'));
+          await tester.pumpAndSettle();
+          expect(find.byType(ReasonReadyPage), findsNothing);
+          expect(find.byType(ReasonRow), findsOneWidget);
+        });
+
         testWidgets('Use with alarm opens the alarm editor, the goal chosen', (
           tester,
         ) async {
@@ -1155,11 +1032,11 @@ void main() {
           expect(find.byType(ReasonRow), findsOneWidget);
         });
 
-        testWidgets('a failed save says so and stays on the tone step', (
+        testWidgets('a failed save says so and stays on the voice step', (
           tester,
         ) async {
           final reasons = FakeReasonRepository()..offline = true;
-          await toToneStep(tester, reasons: reasons);
+          await toVoiceStep(tester, reasons: reasons);
           await tester.tap(find.text('Create Goal'));
           await tester.pumpAndSettle();
           expect(

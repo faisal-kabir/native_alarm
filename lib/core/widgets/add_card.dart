@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../gen/assets.gen.dart';
 import '../../main.dart';
 import '../theme/app_color.dart';
+import '../theme/dimension.dart';
 import 'app_svg_icon.dart';
 
 /// The one way to add something, on every list (Alarms, Reasons).
@@ -20,7 +21,7 @@ class AddCard extends StatelessWidget {
     required this.label,
     this.onTap,
     this.color = AppColor.cardColor,
-  });
+  }) : accent = false;
 
   /// Just the quiet row (e.g. "New Reason" at the end of a picker); [color] is
   /// `AppColor.surfaceSecondary` inside a sheet.
@@ -29,6 +30,7 @@ class AddCard extends StatelessWidget {
     required this.label,
     this.onTap,
     this.color = AppColor.cardColor,
+    this.accent = false,
   }) : first = false,
        title = '',
        subtitle = '';
@@ -37,6 +39,10 @@ class AddCard extends StatelessWidget {
 
   /// The card's fill.
   final Color color;
+
+  /// The row as a goal's "Add your first update": a bare gold plus and gold words on a
+  /// near-black card with a hairline edge, 56 tall.
+  final bool accent;
 
   /// Empty-state headline.
   final String title;
@@ -55,8 +61,13 @@ class AddCard extends StatelessWidget {
       label: first ? title : label,
       excludeSemantics: true,
       child: Material(
-        color: color,
-        borderRadius: BorderRadius.circular(20.r),
+        color: accent ? AppColor.cardDeep : color,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20.r),
+          side: accent
+              ? const BorderSide(color: AppColor.cardEdge)
+              : BorderSide.none,
+        ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -109,6 +120,36 @@ class AddCard extends StatelessWidget {
   }
 
   Widget _row(BuildContext context) {
+    if (accent) {
+      return SizedBox(
+        height: 56.h,
+        child: Padding(
+          padding: REdgeInsets.symmetric(horizontal: 18),
+          child: Row(
+            spacing: 10.w,
+            children: [
+              AppSvgIcon(
+                Assets.icons.page.plus,
+                size: 16.r,
+                color: AppColor.primary,
+              ),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: appTheme(context).textTheme.bodyLarge!.copyWith(
+                    fontSize: 17.spMin,
+                    fontWeight: Dimension.textMedium,
+                    color: AppColor.primary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return SizedBox(
       height: 58.h,
       child: Padding(

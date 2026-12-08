@@ -24,7 +24,7 @@ class WordsScreen extends StatelessWidget {
     required this.onChange,
     required this.dictation,
     required this.goals,
-    this.progress = 53,
+    this.progress = defaultProgress,
     this.isCrisis = _never,
     this.onCrisis,
     super.key,
@@ -39,6 +39,9 @@ class WordsScreen extends StatelessWidget {
   /// The server's goal suggestions for the chosen area.
   final List<String> goals;
   final double progress;
+
+  /// Onboarding's place for it, out of 100.
+  static const double defaultProgress = 53;
 
   /// `isCrisis` (INPUT_SAFETY): words that need care, not a goal.
   final bool Function(String text) isCrisis;
@@ -82,7 +85,7 @@ class ReasonScreen extends StatelessWidget {
     required this.onChange,
     required this.dictation,
     required this.whys,
-    this.progress = 57,
+    this.progress = defaultProgress,
     this.isCrisis = _never,
     this.onCrisis,
     super.key,
@@ -97,6 +100,9 @@ class ReasonScreen extends StatelessWidget {
   /// The server's reasons for the chosen area.
   final List<String> whys;
   final double progress;
+
+  /// Onboarding's place for it, out of 100.
+  static const double defaultProgress = 57;
   final bool Function(String text) isCrisis;
   final VoidCallback? onCrisis;
 
@@ -231,7 +237,7 @@ class _WriteScreenState extends State<_WriteScreen> {
           onBack: widget.onBack,
           padding: EdgeInsets.zero,
         ),
-        SizedBox(height: 34.h),
+        SizedBox(height: OnboardingInApp.of(context) ? 12.h : 34.h),
         Act2BadgeView(widget.badge),
         StepKicker(widget.kick),
         StepTitle(widget.title),
